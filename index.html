@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3864">
+<title>RO Construction Monitor</title>
+<meta name="claude:search" content="A construction monitoring portal for retail outlet (RO) building works across several divisional offices. Users log in by role to see state and DO dashboards, site bar charts of planned versus actual progress, delay and hindrance registers, and to post progress updates with stamped site photos. Works like a project tracker or MIS dashboard; demo mode runs on sample sites.">
+
+<style>
+:root{--navy:#1f3864;--navy2:#2b4a80;--orange:#e8671c;--bg:#f3f5f9;--card:#fff;--line:#e1e6ee;--text:#1b2333;--muted:#5d6b82;
+--green:#1e8e3e;--amber:#b86e00;--red:#c62828;--blue:#1565c0;--grey:#6b7280;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--blue);text-decoration:none}
+h1,h2,h3{margin:0 0 8px;line-height:1.25}
+h2{font-size:18px}h3{font-size:15px}
+.muted{color:var(--muted)}.small{font-size:12px}.right{text-align:right}.nowrap{white-space:nowrap}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.top-row{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1240px;margin:0 auto}
+.brand{font-weight:700;font-size:16px}.brand small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.spacer{flex:1}
+.who{font-size:12px;text-align:right;opacity:.95}
+.who b{font-size:13px}
+.top .lnk{color:#fff;opacity:.85;font-size:12px;cursor:pointer;background:none;border:0;padding:4px 6px}
+.top .lnk:hover{opacity:1;text-decoration:underline}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:0 12px}
+nav.tabs a{color:#fff;opacity:.78;padding:9px 12px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:500}
+nav.tabs a.on{opacity:1;border-color:var(--orange)}
+.demo-bar{background:#fff4e5;color:#7a4300;text-align:center;font-size:12px;padding:5px 8px;border-bottom:1px solid #f3d3a6}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card h2,.card h3{display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;border-left:4px solid var(--navy)}
+.tile .n{font-size:26px;font-weight:700}.tile .n.sm{font-size:18px;padding-top:6px}.tile .l{font-size:12px;color:var(--muted)}
+.tile.g{border-left-color:var(--green)}.tile.a{border-left-color:var(--amber)}.tile.r{border-left-color:var(--red)}.tile.b{border-left-color:var(--blue)}.tile.x{border-left-color:var(--grey)}
+.two{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;background:#f7f9fc;color:var(--muted);font-weight:600;font-size:12px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#f5f8ff}
+table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.st-ontrack{background:#e6f4ea;color:var(--green)}.st-watch{background:#fff4e0;color:var(--amber)}.st-delayed{background:#fde8e8;color:var(--red)}
+.st-completed{background:#e3eefc;color:var(--blue)}.st-pending,.st-hold{background:#eef0f3;color:var(--grey)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 14px;border-radius:8px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#b9c3d3}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:var(--navy2)}
+.btn.accent{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.danger{color:var(--red);border-color:#f0c2c2}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cbd3df;border-radius:8px;background:#fff;color:var(--text);width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.toolbar input,.toolbar select{width:auto;min-width:160px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px}
+.kv div span{display:block;font-size:11.5px;color:var(--muted)}
+.bars .row{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.bars .track{background:#eef1f6;border-radius:6px;height:16px;overflow:hidden}
+.bars .fill{height:100%;border-radius:6px}
+.prog{display:flex;align-items:center;gap:6px;min-width:120px}
+.prog .track{flex:1;height:8px;background:#eef1f6;border-radius:4px;position:relative;overflow:hidden}
+.prog .p{position:absolute;left:0;top:0;bottom:0;background:#c9d3e3}
+.prog .a{position:absolute;left:0;top:2px;bottom:2px;background:var(--navy);border-radius:3px}
+.photos{display:flex;flex-wrap:wrap;gap:6px}
+.photos img{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.prev img{width:110px;height:82px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.notice{background:#eef4ff;border:1px solid #cfdcf7;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.notice.warn{background:#fff6e8;border-color:#f3d3a6}
+.gantt svg{display:block;min-width:760px}
+.g-grid{stroke:#e6eaf1;stroke-width:1}.g-tick{font-size:11px;fill:#5d6b82}.g-lbl{font-size:12px;fill:#1b2333}.g-pct{font-size:11px;fill:#5d6b82}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow-y:auto}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:760px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal.wide{max-width:1100px}
+.modal .mh{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;flex:1}
+.modal .mb{padding:16px 18px}
+.modal .mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.mx{background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2333;color:#fff;padding:10px 16px;border-radius:8px;z-index:80;font-size:13px;max-width:90vw}
+.toast.err{background:var(--red)}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:90;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--navy)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#1f3864,#2b4a80)}
+.login .card{width:100%;max-width:400px}
+.login h1{font-size:20px;color:var(--navy)}
+.login label{margin-top:12px}
+.demo-users{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.demo-users button{display:block;width:100%;text-align:left;margin-top:6px}
+.plan-ed td{padding:4px}
+.plan-ed input{padding:6px 8px}
+.upd{max-width:560px;margin:0 auto}
+.big-pct{display:flex;gap:10px;align-items:center}
+.big-pct input[type=range]{flex:1;padding:0}
+.big-pct input[type=number]{width:90px}
+[hidden]{display:none!important}
+.subtabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px}
+.subtabs a{padding:8px 12px;color:var(--muted);font-weight:600;font-size:13px;border-bottom:3px solid transparent;white-space:nowrap}
+.subtabs a.on{color:var(--navy);border-color:var(--orange)}
+.subtabs .cnt{background:#eef1f6;border-radius:10px;padding:0 6px;font-size:11px;margin-left:2px}
+.dpr-row{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center}
+.dpr-row.chg{border-color:var(--orange);background:#fff8f2}
+.dpr-in{display:flex;align-items:center;gap:4px}.dpr-in input{text-align:right;font-size:16px}
+.dpr-dates{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}.dpr-dates label{flex:1;min-width:140px}
+#print{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print,#print *{visibility:visible}
+  #print{display:block;position:absolute;left:0;top:0;width:100%;padding:0 8mm;font-size:11.5px}
+  #print table.t{font-size:11px}
+  #print .card{border:0;padding:0;margin:0 0 10px}
+  #print .gantt svg{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<script>
+/* =====================================================================
+   SETTINGS - paste your Apps Script web-app URL here (ends with /exec).
+   Leave it empty to run the portal in DEMO mode with sample data.
+   ===================================================================== */
+const API_URL = https://script.google.com/macros/s/AKfycbylzPbt2keZjhIslbzkrIMY5J-YuiaWSfvo7TF_qEC63_pvByO5Hkw0J8hAtGX5kc0/exec'';
+const APP_NAME = 'RO Construction Monitor';
+const ORG_LINE = 'Bihar State Office · RO construction works';
+const RED_DELAY_DAYS = 30;          // a site with more delay than this shows red
+
+/* ============================== helpers ============================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const toD = s => new Date(s + 'T00:00:00');
+const days = (a, b) => Math.round((toD(b) - toD(a)) / 864e5);
+const addDays = (s, n) => { const d = toD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const dshow = s => s ? s.slice(8, 10) + '-' + s.slice(5, 7) + '-' + s.slice(0, 4) : '—';
+const num = x => Number(x) || 0;
+const lc = x => String(x || '').trim().toLowerCase();
+const sum = a => a.reduce((x, y) => x + y, 0);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), err ? 5000 : 2600);
+}
+function busy(on, text) {
+  let b = $('#busy');
+  if (on) { if (!b) { b = document.createElement('div'); b.id = 'busy'; b.className = 'busy'; document.body.appendChild(b); } b.textContent = text || 'Please wait…'; }
+  else if (b) b.remove();
+}
+async function run(fn, text) {
+  busy(true, text);
+  try { return await fn(); }
+  catch (e) { toast(e.message || String(e), true); throw e; }
+  finally { busy(false); }
+}
+function modal(title, body, buttons, wide) {
+  closeModal();
+  const m = document.createElement('div');
+  m.className = 'mask'; m.id = 'mask';
+  m.innerHTML = `<div class="modal${wide ? ' wide' : ''}"><div class="mh"><h3>${esc(title)}</h3><button class="mx" data-close>&times;</button></div>
+    <div class="mb">${body}</div>${buttons ? `<div class="mf">${buttons}</div>` : ''}</div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) closeModal(); });
+  document.body.appendChild(m);
+  return m;
+}
+function closeModal() { const m = $('#mask'); if (m) m.remove(); }
+function formData(root) { const o = {}; $$('[name]', root).forEach(el => { if (!el.disabled) o[el.name] = el.value.trim(); }); return o; }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (x) { } a.remove(); }
+  toast('Copied. Paste it in WhatsApp or e-mail.');
+}
+const opts = (list, sel, blank) => (blank != null ? `<option value="">${esc(blank)}</option>` : '') + list.map(o => {
+  const v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o;
+  return `<option value="${esc(v)}" ${String(v) === String(sel || '') ? 'selected' : ''}>${esc(l)}</option>`;
+}).join('');
+
+/* ============================== API ============================== */
+const DEMO = !API_URL;
+let TOKEN = DEMO ? null : store.get('rom_token');
+let S = null;
+let DOF = store.get('rom_do') || '';
+
+async function api(action, payload) {
+  if (DEMO) return Demo.call(action, payload || {});
+  let r;
+  try { r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: TOKEN }, payload || {})) }); }
+  catch (e) { throw new Error('Cannot reach the server. Check the internet connection.'); }
+  const j = await r.json();
+  if (!j.ok) {
+    if (j.error === 'SESSION_EXPIRED') { logoutLocal(); throw new Error('Your login has expired. Please log in again.'); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+
+/* ============================== roles and permissions (same rules as Code.gs) ============================== */
+const R = { ADMIN: 'Admin', SO: 'State Office', FPR: 'DO FPR', SMDE: 'Senior Most DO Engineer', DOE: 'DO Engineer', TPI: 'TPI' };
+const ROLES = [R.ADMIN, R.SO, R.FPR, R.SMDE, R.DOE, R.TPI];
+const MARKET = ['C', 'E', 'D1', 'D2'];
+const isEIC = (u, s) => lc(s['EIC Email']) === u.email;
+const isSIC = (u, s) => lc(s['SIC Email']) === u.email;
+const isTPI = (u, s) => lc(s['TPI Email']) === u.email;
+const isSMDEof = (u, s) => u.role === R.SMDE && s.DO === u.do;
+const isFPRof = (u, s) => u.role === R.FPR && (u.fprDOs || []).includes(s.DO);
+const isAdmin = u => u.role === R.ADMIN;
+const sees = (u, s) => isAdmin(u) || u.role === R.SO || isFPRof(u, s) || isSMDEof(u, s) || isEIC(u, s) || isSIC(u, s) || isTPI(u, s);
+const canEditDetails = (u, s) => isAdmin(u) || isEIC(u, s);
+const canPlan = (u, s) => isAdmin(u) || isSIC(u, s) || isEIC(u, s);
+const canApprove = (u, s) => isAdmin(u) || isEIC(u, s);
+const canWork = (u, s) => isTPI(u, s) || isSIC(u, s) || isEIC(u, s) || isSMDEof(u, s);
+const canConfirm = (u, s) => isAdmin(u) || isSIC(u, s) || isEIC(u, s) || isSMDEof(u, s);
+const canLetter = (u, s, kind) => kind === 'Contractual letter' ? (isEIC(u, s) || isAdmin(u)) : (isSIC(u, s) || isEIC(u, s) || isSMDEof(u, s));
+const canAssignTPI = (u, s) => isAdmin(u) || (isSMDEof(u, s) && !s['TPI Email']);
+const U = () => S.user;
+const myRoleOn = s => { const u = U(); return [isEIC(u, s) && 'EIC', isSIC(u, s) && 'SIC', isTPI(u, s) && 'TPI'].filter(Boolean).join(', '); };
+const nm = e => { if (!e) return '—'; const p = (S.people || []).find(x => x.Email === lc(e)); return p ? p.Name : e; };
+const peopleOf = (roles, DO) => (S.people || []).filter(p => roles.includes(p.Role) && (!DO || ![R.SMDE, R.DOE, R.TPI].includes(p.Role) || p.DO === DO));
+
+/* ============================== calculations ============================== */
+const of = (k, id) => (S[k] || []).filter(a => a.SiteID === id);
+const actsOf = id => of('activities', id).sort((a, b) => (a['Planned Start'] || '') < (b['Planned Start'] || '') ? -1 : 1);
+const siteById = id => S.sites.find(s => s.SiteID === id);
+function frac(t, ps, pf) { if (!ps || !pf || t < ps) return 0; if (t >= pf) return 1; return (days(ps, t) + 1) / (days(ps, pf) + 1); }
+function actDelay(a, t) {
+  const pf = a['Planned Finish'];
+  if (!pf) return 0;
+  if (num(a.Pct) >= 100) return Math.max(0, days(pf, a['Actual Finish'] || pf));
+  return t > pf ? days(pf, t) : 0;
+}
+function mergedDays(list, t) {
+  const iv = list.map(h => [h.From, h.To || t]).filter(x => x[0] && x[1] >= x[0]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  let total = 0, cs = null, ce = null;
+  iv.forEach(([s, e]) => {
+    if (cs === null) { cs = s; ce = e; return; }
+    if (s <= addDays(ce, 1)) { if (e > ce) ce = e; } else { total += days(cs, ce) + 1; cs = s; ce = e; }
+  });
+  if (cs !== null) total += days(cs, ce) + 1;
+  return total;
+}
+function siteStats(s) {
+  const t = today();
+  const acts = actsOf(s.SiteID);
+  const tw = sum(acts.map(a => num(a.Weight) || 1)) || 1;
+  const planned = acts.length ? sum(acts.map(a => (num(a.Weight) || 1) * frac(t, a['Planned Start'], a['Planned Finish']))) / tw * 100 : 0;
+  const actual = acts.length ? sum(acts.map(a => (num(a.Weight) || 1) * Math.min(100, num(a.Pct)))) / tw : 0;
+  const maxDelay = Math.max(0, ...acts.map(a => actDelay(a, t)));
+  const lastPf = acts.map(a => a['Planned Finish']).filter(Boolean).sort().pop() || '';
+  const contractEnd = s['Contract Completion'] || lastPf;
+  const done = s['Work Status'] === 'Completed';
+  let delay, projected;
+  if (done) {
+    const ac = s['Actual Completion'] || acts.map(a => a['Actual Finish']).filter(Boolean).sort().pop() || '';
+    delay = contractEnd && ac ? Math.max(0, days(contractEnd, ac)) : 0;
+    projected = ac;
+  } else {
+    delay = Math.max(maxDelay, contractEnd && t > contractEnd ? days(contractEnd, t) : 0);
+    projected = contractEnd ? addDays(contractEnd, delay) : '';
+  }
+  const all = of('hindrances', s.SiteID);
+  const hs = all.filter(h => h.Status !== 'Raised');
+  const hd = { IOCL: mergedDays(hs.filter(h => h.Party === 'IOCL'), t), 'LOI holder': mergedDays(hs.filter(h => h.Party === 'LOI holder'), t), Contractor: mergedDays(hs.filter(h => h.Party === 'Contractor'), t) };
+  const contractorDelay = Math.max(0, delay - mergedDays(hs.filter(h => h.Party !== 'Contractor'), t));
+  const lastUpd = of('dpr', s.SiteID).map(u => u.Date).filter(Boolean).sort().pop() || '';
+  const mb = of('mb', s.SiteID).sort((a, b) => a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : num(a['Value Upto (Rs lakh)']) - num(b['Value Upto (Rs lakh)'])).pop() || null;
+  const planOK = s['Plan Status'] === 'Approved';
+  const ws = s['Work Status'] || 'Ongoing';
+  const gap = (S.settings && S.settings.updateGapDays) || 7;
+  const since = lastUpd || s['Plan Approved On'] || t;
+  const overdue = planOK && ws === 'Ongoing' && days(since, t) > gap;
+  let status;
+  if (done) status = 'Completed';
+  else if (!planOK) status = 'Plan pending';
+  else if (ws === 'On hold') status = 'On hold';
+  else if (delay > RED_DELAY_DAYS) status = 'Delayed';
+  else if (delay > 0 || overdue) status = 'Watch';
+  else status = 'On track';
+  return {
+    planned, actual, delay, projected, contractEnd, hd, contractorDelay, lastUpd, overdue, mb,
+    daysSinceUpd: days(since, t), status, openH: all.filter(h => h.Status !== 'Closed').length,
+    raisedH: all.filter(h => h.Status === 'Raised').length, planOK, done
+  };
+}
+let ST = {};
+function computeAll() { ST = {}; S.sites.forEach(s => { ST[s.SiteID] = siteStats(s); }); }
+const pillClass = st => ({ 'On track': 'st-ontrack', Watch: 'st-watch', Delayed: 'st-delayed', Completed: 'st-completed', 'Plan pending': 'st-pending', 'On hold': 'st-hold' }[st]);
+const pill = st => `<span class="pill ${pillClass(st)}">${esc(st)}</span>`;
+const prog = st => `<div class="prog" title="Planned ${st.planned.toFixed(0)}%, actual ${st.actual.toFixed(0)}%"><div class="track"><div class="p" style="width:${st.planned.toFixed(1)}%"></div><div class="a" style="width:${st.actual.toFixed(1)}%"></div></div><span class="small nowrap">${st.actual.toFixed(0)}% / ${st.planned.toFixed(0)}%</span></div>`;
+const mbText = mb => mb ? `Rs ${esc(mb['Value Upto (Rs lakh)'])} lakh as on ${dshow(mb.Date)}` : '—';
+const userDOs = () => { const u = U(); return (isAdmin(u) || u.role === R.SO) ? S.dos.map(d => d.DO) : u.role === R.FPR ? (u.fprDOs || []) : []; };
+const visibleSites = () => S.sites.filter(s => !DOF || s.DO === DOF);
+const worstFirst = (a, b) => {
+  const rank = { Delayed: 0, Watch: 1, 'On track': 2, 'On hold': 3, 'Plan pending': 4, Completed: 5 };
+  const x = ST[a.SiteID], y = ST[b.SiteID];
+  return rank[x.status] - rank[y.status] || y.delay - x.delay || y.daysSinceUpd - x.daysSinceUpd;
+};
+
+/* ============================== start, login, shell ============================== */
+async function start() {
+  if (!TOKEN) return renderLogin();
+  try { await load(); } catch (e) { renderLogin(); }
+}
+async function load() {
+  S = await api('bootstrap');
+  if (userDOs().length < 2 || !userDOs().includes(DOF)) DOF = '';
+  computeAll();
+  renderShell();
+  route();
+}
+async function reload() { await run(load, 'Refreshing…'); }
+function logoutLocal() { TOKEN = null; store.del('rom_token'); S = null; renderLogin(); }
+async function logout() { try { await api('logout'); } catch (e) { } logoutLocal(); }
+
+function renderLogin() {
+  if (location.hash) location.hash = '';
+  const demoList = DEMO ? `<div class="demo-users"><div class="small muted"><b>Demo mode</b> – sample data only, nothing is saved. Log in as:</div>
+    ${Demo.loginList().map(u => `<button class="btn sm" data-demo="${esc(u.Email)}">${esc(u.Role)}${u.DO ? ' · ' + esc(u.DO) : ''}${u.note ? ' · ' + esc(u.note) : ''}</button>`).join('')}
+    <div class="small muted" style="margin-top:8px">Demo PIN for everyone: 1234</div></div>` : '';
+  $('#app').innerHTML = `<div class="login"><div class="card">
+    <h1>${esc(APP_NAME)}</h1><div class="muted">${esc(ORG_LINE)}</div>
+    <label>E-mail<input id="lemail" type="email" autocomplete="username"></label>
+    <label>PIN<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button class="btn primary" id="lbtn" style="width:100%;margin-top:16px">Log in</button>${demoList}</div></div>`;
+  const go = async () => {
+    const email = $('#lemail').value.trim(), pin = $('#lpin').value.trim();
+    if (!email || !pin) return toast('Enter e-mail and PIN', true);
+    await run(async () => {
+      const r = await api('login', { email, pin });
+      TOKEN = r.token;
+      if (!DEMO) store.set('rom_token', TOKEN);
+      await load();
+    }, 'Logging in…');
+  };
+  $('#lbtn').onclick = () => go().catch(() => { });
+  $('#lpin').onkeydown = e => { if (e.key === 'Enter') go().catch(() => { }); };
+  $$('[data-demo]').forEach(b => b.onclick = () => { $('#lemail').value = b.dataset.demo; $('#lpin').value = '1234'; go().catch(() => { }); });
+}
+function navItems() {
+  const u = U();
+  const items = [['dash', 'Dashboard'], ['sites', 'Sites']];
+  if (S.sites.some(s => canWork(u, s))) items.push(['dpr', 'Daily report']);
+  items.push(['hind', 'Hindrances']);
+  if (isAdmin(u)) items.push(['admin', 'Admin']);
+  return items;
+}
+function renderShell() {
+  const u = U();
+  const dl = userDOs();
+  const doSel = dl.length > 1 ? `<select id="dof" title="Filter by DO" style="width:auto;padding:4px 8px;font-size:12px"><option value="">All my DOs</option>${opts(dl, DOF)}</select>` : '';
+  const scope = u.role === R.FPR ? 'FPR for ' + (u.fprDOs || []).join(', ') : u.do ? u.do : '';
+  $('#app').innerHTML = `${DEMO ? '<div class="demo-bar">Demo mode: sample data, nothing is saved. Add your Apps Script URL in index.html to go live.</div>' : ''}
+  <header class="top"><div class="top-row">
+    <div class="brand">${esc(APP_NAME)}<small>${esc(ORG_LINE)}</small></div><div class="spacer"></div>${doSel}
+    <div class="who"><b>${esc(u.name || u.email)}</b><br>${esc(u.role)}${scope ? ' · ' + esc(scope) : ''}
+      <br><button class="lnk" id="refresh">Refresh</button><button class="lnk" id="chpin">Change PIN</button><button class="lnk" id="logout">Log out</button></div>
+  </div><nav class="tabs" id="tabs">${navItems().map(([k, l]) => `<a href="#/${k}" data-k="${k}">${l}</a>`).join('')}</nav></header>
+  <main id="view"></main>`;
+  $('#logout').onclick = logout;
+  $('#refresh').onclick = () => reload().catch(() => { });
+  $('#chpin').onclick = changePinForm;
+  if ($('#dof')) $('#dof').onchange = e => { DOF = e.target.value; store.set('rom_do', DOF); route(); };
+}
+window.addEventListener('hashchange', () => { if (S) route(); });
+function route() {
+  const h = location.hash.replace(/^#\/?/, '') || 'dash';
+  const [path, qs] = h.split('?');
+  const parts = path.split('/');
+  const q = new URLSearchParams(qs || '');
+  $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.k === (parts[0] === 'site' ? 'sites' : parts[0])));
+  const v = $('#view');
+  window.scrollTo(0, 0);
+  if (parts[0] === 'site' && parts[1]) return viewSite(v, decodeURIComponent(parts[1]), q.get('tab') || '');
+  if (parts[0] === 'sites') return viewSites(v);
+  if (parts[0] === 'dpr') return viewDPR(v, q.get('site') || '');
+  if (parts[0] === 'hind') return viewHind(v);
+  if (parts[0] === 'admin') return viewAdmin(v);
+  return viewDash(v);
+}
+const goSite = (id, tab) => { location.hash = '#/site/' + encodeURIComponent(id) + (tab ? '?tab=' + tab : ''); };
+
+/* ============================== dashboard ============================== */
+function viewDash(v) {
+  const u = U();
+  const sites = visibleSites();
+  const cnt = st => sites.filter(s => ST[s.SiteID].status === st).length;
+  const active = sites.filter(s => !ST[s.SiteID].done);
+  const overdue = sites.filter(s => ST[s.SiteID].overdue).length;
+  const openH = sum(sites.map(s => ST[s.SiteID].openH));
+  const scope = DOF ? DOF + ' DO' : (isAdmin(u) || u.role === R.SO) ? 'All DOs' : u.role === R.FPR ? (u.fprDOs || []).join(', ') : u.role === R.SMDE ? u.do + ' DO' : 'My sites';
+  const tiles = [['Sites', sites.length, ''], ['On track', cnt('On track'), 'g'], ['Watch', cnt('Watch'), 'a'], ['Delayed', cnt('Delayed'), 'r'],
+    ['Completed', cnt('Completed'), 'b'], ['Plan pending', cnt('Plan pending'), 'x'], ['Reports overdue', overdue, overdue ? 'r' : 'g'], ['Open hindrances', openH, openH ? 'a' : 'g']];
+  let doTable = '';
+  const dl = userDOs();
+  if (dl.length > 1 && !DOF) {
+    const rows = dl.map(d => {
+      const ds = S.sites.filter(s => s.DO === d), st = ds.map(s => ST[s.SiteID]);
+      const act = st.filter(x => !x.done && x.planOK), c = k => st.filter(x => x.status === k).length;
+      const fpr = (S.dos.find(x => x.DO === d) || {})['FPR Email'];
+      return `<tr class="click" data-do="${esc(d)}"><td><b>${esc(d)}</b><div class="small muted">FPR: ${esc(nm(fpr))}</div></td><td class="num">${ds.length}</td><td class="num">${c('On track')}</td><td class="num">${c('Watch')}</td>
+        <td class="num">${c('Delayed')}</td><td class="num">${c('Completed')}</td><td class="num">${c('Plan pending')}</td>
+        <td class="num">${act.length ? (sum(act.map(x => x.actual)) / act.length).toFixed(0) + '% / ' + (sum(act.map(x => x.planned)) / act.length).toFixed(0) + '%' : '—'}</td>
+        <td class="num">${sum(act.map(x => x.delay))}</td><td class="num">${st.filter(x => x.overdue).length}</td></tr>`;
+    }).join('');
+    doTable = `<div class="card"><h3>DO-wise position</h3><div class="small muted" style="margin-bottom:8px">Click a DO to see only its sites. Progress = average actual / planned of running sites.</div>
+      <div class="tw"><table class="t"><thead><tr><th>DO</th><th class="num">Sites</th><th class="num">On track</th><th class="num">Watch</th><th class="num">Delayed</th><th class="num">Completed</th><th class="num">Plan pending</th><th class="num">Progress</th><th class="num">Delay days</th><th class="num">Reports overdue</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+  const running = active.filter(s => ST[s.SiteID].planOK);
+  const resp = [['IOCL (hindrance days)', sum(running.map(s => ST[s.SiteID].hd.IOCL)), 'var(--blue)'],
+    ['LOI holder (hindrance days)', sum(running.map(s => ST[s.SiteID].hd['LOI holder'])), 'var(--amber)'],
+    ['Contractor (net delay days)', sum(running.map(s => ST[s.SiteID].contractorDelay)), 'var(--red)']];
+  const mx = Math.max(1, ...resp.map(r => r[1]));
+  const respHtml = `<div class="card"><h3>Who is holding up the work?</h3><div class="small muted">Running sites, confirmed hindrances only. Contractor delay = site delay minus days lost to IOCL and LOI holder hindrances.</div>
+    <div class="bars">${resp.map(r => `<div class="row"><div>${r[0]}</div><div class="track"><div class="fill" style="width:${(r[1] / mx * 100).toFixed(1)}%;background:${r[2]}"></div></div><div class="right"><b>${r[1]}</b> days</div></div>`).join('')}</div></div>`;
+  const worst = active.slice().sort(worstFirst).slice(0, 10);
+  const worstHtml = `<div class="card"><h3>Sites needing attention</h3>${worst.length ? `<div class="tw"><table class="t"><thead><tr><th>Site</th><th>DO</th><th>Status</th><th class="num">Delay</th><th>Last report</th></tr></thead><tbody>
+    ${worst.map(s => { const st = ST[s.SiteID]; return `<tr class="click" data-site="${esc(s.SiteID)}"><td><b>${esc(s['RO Name'])}</b><div class="small muted">${esc(s.SiteID)}</div></td><td>${esc(s.DO)}</td><td>${pill(st.status)}</td><td class="num">${st.delay ? st.delay + ' d' : '—'}</td><td class="nowrap">${st.lastUpd ? dshow(st.lastUpd) : '—'}${st.overdue ? ' <span class="pill st-delayed">overdue</span>' : ''}</td></tr>`; }).join('')}
+    </tbody></table></div>` : '<div class="empty">No running sites.</div>'}</div>`;
+  const t = today(), t14 = addDays(t, 14);
+  const ids = new Set(running.map(s => s.SiteID));
+  const due = S.activities.filter(a => ids.has(a.SiteID) && num(a.Pct) < 100 && a['Planned Finish'] && a['Planned Finish'] <= t14)
+    .sort((a, b) => a['Planned Finish'] < b['Planned Finish'] ? -1 : 1).slice(0, 15);
+  const dueHtml = `<div class="card"><h3>Activities due in the next 14 days or overdue</h3>${due.length ? `<div class="tw"><table class="t"><thead><tr><th>Site</th><th>Activity</th><th>Planned finish</th><th class="num">Done</th></tr></thead><tbody>
+    ${due.map(a => { const s = siteById(a.SiteID), late = a['Planned Finish'] < t; return `<tr class="click" data-site="${esc(a.SiteID)}"><td>${esc(s['RO Name'])}<div class="small muted">${esc(s.DO)}</div></td><td>${esc(a.Activity)}</td><td class="nowrap" style="color:${late ? 'var(--red)' : 'inherit'}">${dshow(a['Planned Finish'])}${late ? ' (late)' : ''}</td><td class="num">${num(a.Pct)}%</td></tr>`; }).join('')}
+    </tbody></table></div>` : '<div class="empty">Nothing due.</div>'}</div>`;
+  const raised = sites.filter(s => canConfirm(u, s) && ST[s.SiteID].raisedH);
+  const raisedNote = raised.length ? `<div class="notice warn">${raised.length} site(s) have hindrances raised by the TPI waiting for your confirmation: ${raised.map(s => `<a href="#/site/${encodeURIComponent(s.SiteID)}?tab=hind">${esc(s['RO Name'])}</a>`).join(', ')}.</div>` : '';
+  v.innerHTML = `<div class="toolbar"><h2 style="margin:0">Dashboard · ${esc(scope)}</h2><div class="spacer"></div><span class="small muted">as on ${dshow(today())}</span>
+      <button class="btn sm" id="mis">Download MIS (Excel)</button></div>${raisedNote}
+    <div class="grid tiles" style="margin-bottom:16px">${tiles.map(x => `<div class="tile ${x[2]}"><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('')}</div>
+    ${doTable}<div class="grid two">${worstHtml}${respHtml}</div>${dueHtml}`;
+  $$('[data-do]', v).forEach(r => r.onclick = () => { DOF = r.dataset.do; store.set('rom_do', DOF); renderShell(); route(); });
+  $$('[data-site]', v).forEach(r => r.onclick = () => goSite(r.dataset.site));
+  $('#mis').onclick = () => downloadMIS(sites);
+}
+
+/* ============================== sites list ============================== */
+let SF = { q: '', st: '' };
+function viewSites(v) {
+  const u = U();
+  const canAdd = isAdmin(u) || u.role === R.SMDE || (u.role === R.FPR && (u.fprDOs || []).length);
+  v.innerHTML = `<div class="toolbar"><h2 style="margin:0">Sites${DOF ? ' · ' + esc(DOF) : ''}</h2><div class="spacer"></div>
+      <input id="sq" placeholder="Search RO, site ID, contractor" value="${esc(SF.q)}">
+      <select id="sst"><option value="">All status</option>${opts(['On track', 'Watch', 'Delayed', 'Completed', 'Plan pending', 'On hold'], SF.st)}</select>
+      <button class="btn" id="mis">Download MIS (Excel)</button>${canAdd ? '<button class="btn primary" id="addsite">+ New site</button>' : ''}</div>
+    <div class="card" style="padding:0"><div class="tw" id="stbl"></div></div>`;
+  const draw = () => {
+    const q = lc(SF.q);
+    const rows = visibleSites().filter(s => (!SF.st || ST[s.SiteID].status === SF.st) &&
+      (!q || lc([s.SiteID, s['RO Name'], s.Location, s.Contractor, s.DO].join(' ')).includes(q))).sort(worstFirst);
+    $('#stbl').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Site</th><th>DO</th><th>WO by / EIC</th><th>SIC</th><th>Progress (actual / planned)</th><th class="num">Delay</th><th>Last report</th><th>Status</th></tr></thead><tbody>
+      ${rows.map(s => { const st = ST[s.SiteID], me = myRoleOn(s); return `<tr class="click" data-site="${esc(s.SiteID)}"><td><b>${esc(s['RO Name'])}</b><div class="small muted">${esc(s.SiteID)} · ${esc(s.Type || '')} · ${esc(s['Site Class'] || '')} site${s['Market Class'] ? ' · Mkt ' + esc(s['Market Class']) : ''}${me ? ' · <b>you: ' + esc(me) + '</b>' : ''}</div></td>
+        <td>${esc(s.DO)}</td><td>${esc(s['WO Issued By'] || '')}<div class="small muted">${esc(nm(s['EIC Email']))}</div></td><td class="small">${esc(nm(s['SIC Email']))}</td>
+        <td>${st.planOK ? prog(st) : '<span class="muted small">Plan ' + esc((s['Plan Status'] || 'Draft').toLowerCase()) + '</span>'}</td>
+        <td class="num">${st.delay ? st.delay + ' d' : '—'}</td><td class="nowrap">${st.lastUpd ? dshow(st.lastUpd) : '—'}${st.overdue ? '<div><span class="pill st-delayed">overdue</span></div>' : ''}</td><td>${pill(st.status)}</td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No sites match.</div>';
+    $$('[data-site]', v).forEach(r => r.onclick = () => goSite(r.dataset.site));
+  };
+  $('#sq').oninput = e => { SF.q = e.target.value; draw(); };
+  $('#sst').onchange = e => { SF.st = e.target.value; draw(); };
+  $('#mis').onclick = () => downloadMIS(visibleSites());
+  if (canAdd) $('#addsite').onclick = () => siteForm(null);
+  draw();
+}
+
+function siteForm(s) {
+  const u = U();
+  const isNew = !s;
+  let issued = s ? s['WO Issued By'] : (u.role === R.FPR ? 'State Office' : u.role === R.SMDE ? 'DO' : '');
+  const x = s ? Object.assign({}, s) : { DO: u.role === R.SMDE ? u.do : (DOF || (u.fprDOs || [])[0] || ''), Type: 'RO', 'Site Class': issued === 'DO' ? 'B' : 'A', 'Work Status': 'Ongoing', 'WO Issued By': issued };
+  const det = isNew || canEditDetails(u, s);
+  const f = (k, label, type, list, cls) => {
+    const dis = det ? '' : 'disabled';
+    if (list) return `<label class="${cls || ''}">${label}<select name="${esc(k)}" ${dis}>${opts(list, x[k])}</select></label>`;
+    if (type === 'textarea') return `<label class="full">${label}<textarea name="${esc(k)}" ${dis}>${esc(x[k] || '')}</textarea></label>`;
+    return `<label class="${cls || ''}">${label}<input name="${esc(k)}" type="${type || 'text'}" value="${esc(x[k] || '')}" ${dis}></label>`;
+  };
+  const doList = isAdmin(u) ? S.dos.map(d => d.DO) : u.role === R.FPR ? (u.fprDOs || []) : [u.do];
+  const issuedField = isNew && isAdmin(u) ? `<label>WO issued by *<select name="WO Issued By" id="fiss">${opts([['State Office', 'State Office (DO FPR) – A-site'], ['DO', 'DO (Senior Most DO Engineer)']], issued, 'Choose')}</select></label>`
+    : `<label>WO issued by<input value="${esc(issued === 'DO' ? 'DO (Senior Most DO Engineer)' : 'State Office (DO FPR)')}" disabled></label>`;
+  const doField = isNew && doList.length > 1 ? `<label>DO *<select name="DO" id="fdo">${opts(doList, x.DO, 'Choose')}</select></label>` : `<label>DO<input value="${esc(x.DO)}" disabled></label>`;
+  const peopleBlock = () => {
+    const DO = isNew ? (($('#fdo') && $('#fdo').value) || x.DO) : x.DO;
+    const iss = isNew && isAdmin(u) ? (($('#fiss') && $('#fiss').value) || issued) : issued;
+    const eicList = peopleOf(iss === 'DO' ? [R.SMDE] : [R.FPR], DO).filter(p => iss === 'DO' ? p.DO === DO : true).map(p => [p.Email, p.Name + ' (' + p.Role + ')']);
+    const sicList = peopleOf(iss === 'DO' ? [R.DOE, R.SMDE] : [R.SMDE], DO).map(p => [p.Email, p.Name + ' (' + p.Role + ')']);
+    const tpiList = peopleOf([R.TPI], DO).map(p => [p.Email, p.Name]);
+    const canE = isAdmin(u);
+    const canS = isAdmin(u) || isNew || (isEIC(u, s) && !s['SIC Email']);
+    const canT = isAdmin(u) || (isNew ? u.role === R.SMDE : canAssignTPI(u, s));
+    const sel = (name, list, val, on, lbl, note) => `<label>${lbl}${on ? `<select name="${name}">${opts(list, val, 'Choose')}</select>` : `<input value="${esc(nm(val))}" disabled>`}${note ? `<span class="small muted" style="font-weight:400">${note}</span>` : ''}</label>`;
+    const eicVal = isNew && !isAdmin(u) ? u.email : x['EIC Email'];
+    return sel('EIC Email', eicList, eicVal, canE, 'EIC' + (canE ? ' *' : ''), isNew && !isAdmin(u) ? 'You, as the officer issuing the work order' : '') +
+      sel('SIC Email', sicList, x['SIC Email'], canS, 'Site-in-Charge (SIC)' + (canS ? ' *' : ''), !canS && x['SIC Email'] ? 'Change through the Admin' : '') +
+      sel('TPI Email', tpiList, x['TPI Email'], canT, 'TPI', !canT ? (x['TPI Email'] ? 'Change through the Admin' : 'Assigned by the Senior Most DO Engineer') : '');
+  };
+  const body = `<div class="form">${issuedField}${doField}${f('RO Name', 'RO name *')}${f('Location', 'Location')}${f('Type', 'RO / KSK', null, ['RO', 'KSK'])}
+    ${f('Site Class', 'A / B site', null, ['A', 'B'])}${f('Market Class', 'Market class', null, [['', '—']].concat(MARKET))}${f('LoA No', 'LoA no.')}
+    ${f('WO No', 'Work order no.')}${f('WO Date', 'Work order date', 'date')}${f('Contractor', 'Contractor')}${f('Contractor Email', 'Contractor e-mail', 'email')}${f('Contractor WhatsApp', 'Contractor WhatsApp no.', 'tel')}
+    ${f('Start Date', 'Start date (as per WO)', 'date')}${f('Contract Completion', 'Contractual completion date', 'date')}${f('Contract Value (Rs lakh)', 'Contract value (Rs lakh)', 'number')}
+    ${isNew ? '' : f('Work Status', 'Work status', null, ['Ongoing', 'On hold', 'Completed']) + f('Actual Completion', 'Actual completion date', 'date')}${f('Remarks', 'Remarks', 'textarea')}</div>
+    <h3 style="margin-top:16px">People</h3><div class="form" id="fpeople">${peopleBlock()}</div>`;
+  const m = modal(isNew ? 'New site and work order' : 'Edit site ' + s.SiteID, body, '<button class="btn" data-close>Cancel</button><button class="btn primary" id="ssave">Save</button>', true);
+  const redraw = () => { $('#fpeople', m).innerHTML = peopleBlock(); };
+  if ($('#fdo', m)) $('#fdo', m).onchange = redraw;
+  if ($('#fiss', m)) $('#fiss', m).onchange = e => { issued = e.target.value; redraw(); };
+  $('#ssave', m).onclick = async () => {
+    const d = Object.assign({}, s || {}, formData(m));
+    if (isNew) { d['WO Issued By'] = isAdmin(u) ? d['WO Issued By'] : issued; d.DO = d.DO || x.DO; if (!isAdmin(u)) d['EIC Email'] = u.email; }
+    if (!d['WO Issued By']) return toast('Choose who issued the work order', true);
+    if (!d.DO) return toast('Choose the DO', true);
+    if (!d['RO Name']) return toast('RO name is required', true);
+    if (!d['EIC Email']) return toast('Choose the EIC', true);
+    if (isNew && !d['SIC Email']) return toast('Choose the Site-in-Charge', true);
+    if (d['Work Status'] === 'Completed' && !d['Actual Completion']) return toast('Give the actual completion date', true);
+    try {
+      const id = await run(() => api('saveSite', { site: d }), 'Saving…');
+      closeModal(); toast('Site saved'); await reload(); goSite(id);
+    } catch (e) { }
+  };
+}
+
+/* ============================== one site ============================== */
+const SITE_TABS = [['prog', 'Progress'], ['dpr', 'Daily reports'], ['mat', 'Materials'], ['test', 'Tests'], ['mb', 'MB'], ['hind', 'Hindrances'], ['let', 'Letters'], ['hist', 'People & history']];
+function viewSite(v, id, tab) {
+  const s = siteById(id);
+  if (!s) { v.innerHTML = '<div class="card empty">Site not found, or you do not have access to it.</div>'; return; }
+  const u = U(), st = ST[id];
+  tab = SITE_TABS.some(t => t[0] === tab) ? tab : 'prog';
+  const me = myRoleOn(s);
+  const kpi = (n, l, c) => `<div class="tile ${c || ''}"><div class="n${String(n).length > 6 ? ' sm' : ''}">${n}</div><div class="l">${l}</div></div>`;
+  const tabCount = { dpr: of('dpr', id).length, mat: of('materials', id).length, test: of('tests', id).length, mb: of('mb', id).length, hind: of('hindrances', id).length, let: of('letters', id).length };
+  v.innerHTML = `<div class="toolbar"><a href="#/sites" class="small">&larr; Sites</a></div>
+  <div class="card"><div class="toolbar" style="margin:0 0 10px">
+      <div><h2 style="margin:0">${esc(s['RO Name'])} ${pill(st.status)}</h2><div class="muted small">${esc(s.SiteID)} · ${esc(s.DO)} DO · ${esc(s.Type || '')} · ${esc(s['Site Class'] || '')} site${s['Market Class'] ? ' · Market ' + esc(s['Market Class']) : ''}${s.Location ? ' · ' + esc(s.Location) : ''}${me ? ' · <b>you are ' + esc(me) + '</b>' : ''}</div></div>
+      <div class="spacer"></div>
+      ${canWork(u, s) && st.planOK && !st.done ? `<a class="btn accent" href="#/dpr?site=${encodeURIComponent(id)}">+ Daily report</a>` : ''}
+      ${canEditDetails(u, s) ? '<button class="btn" id="sedit">Edit site</button>' : (canAssignTPI(u, s) ? '<button class="btn primary" id="stpi">Assign TPI</button>' : '')}
+      <button class="btn" id="wa">Text for contractor</button><button class="btn" id="prn">Print report</button></div>
+    <div class="kv">
+      <div><span>WO issued by</span>${esc(s['WO Issued By'] === 'DO' ? 'DO' : 'State Office')} · ${esc(s['WO No'] || '—')} ${s['WO Date'] ? 'dt. ' + dshow(s['WO Date']) : ''}</div>
+      <div><span>EIC</span>${esc(nm(s['EIC Email']))}</div><div><span>Site-in-Charge</span>${esc(nm(s['SIC Email']))}</div><div><span>TPI</span>${s['TPI Email'] ? esc(nm(s['TPI Email'])) : '<span style="color:var(--red)">not assigned</span>'}</div>
+      <div><span>Contractor</span>${esc(s.Contractor || '—')}<div class="small muted">${esc(s['Contractor WhatsApp'] || '')} ${esc(s['Contractor Email'] || '')}</div></div>
+      <div><span>Start · contractual completion</span>${dshow(s['Start Date'])} · ${dshow(st.contractEnd)}</div>
+      <div><span>Contract value</span>${s['Contract Value (Rs lakh)'] ? 'Rs ' + esc(s['Contract Value (Rs lakh)']) + ' lakh' : '—'}</div><div><span>MB made up to</span>${mbText(st.mb)}</div>
+      <div><span>Work status</span>${esc(s['Work Status'] || 'Ongoing')}${st.done ? ' on ' + dshow(s['Actual Completion']) : ''}</div>
+      ${s.Remarks ? `<div style="grid-column:1/-1"><span>Remarks</span>${esc(s.Remarks)}</div>` : ''}
+    </div></div>
+  ${st.planOK ? `<div class="grid tiles" style="margin-bottom:16px">
+    ${kpi(st.actual.toFixed(0) + '%', 'Actual progress', st.actual + 0.5 >= st.planned ? 'g' : 'a')}${kpi(st.planned.toFixed(0) + '%', 'Planned by today', '')}
+    ${kpi(st.delay, st.done ? 'Days beyond contract' : 'Delay days (vs plan)', st.delay > RED_DELAY_DAYS ? 'r' : st.delay ? 'a' : 'g')}
+    ${kpi(dshow(st.projected), st.done ? 'Completed on' : 'Likely completion', st.delay ? 'a' : 'g')}
+    ${kpi(st.hd.IOCL + st.hd['LOI holder'], 'Hindrance days (IOCL + LOI holder)', 'b')}${kpi(st.contractorDelay, 'Contractor delay (net days)', st.contractorDelay ? 'r' : 'g')}
+    ${kpi(st.lastUpd ? dshow(st.lastUpd) : '—', 'Last daily report' + (st.overdue ? ' · overdue' : ''), st.overdue ? 'r' : 'g')}</div>` : ''}
+  <nav class="subtabs">${SITE_TABS.map(([k, l]) => `<a href="#/site/${encodeURIComponent(id)}?tab=${k}" class="${k === tab ? 'on' : ''}">${l}${tabCount[k] ? ' <span class="cnt">' + tabCount[k] + '</span>' : ''}</a>`).join('')}</nav>
+  <div id="stab"></div>`;
+  const on = (sel, fn) => { const el = $(sel, v); if (el) el.onclick = fn; };
+  on('#sedit', () => siteForm(s));
+  on('#stpi', () => tpiForm(s));
+  on('#wa', () => copyText(contractorText(s, st)));
+  on('#prn', () => printReport(s, st));
+  const T = $('#stab', v);
+  ({ prog: tabProgress, dpr: tabDPR, mat: tabMaterials, test: tabTests, mb: tabMB, hind: tabHind, let: tabLetters, hist: tabHistory })[tab](T, s, st);
+  $$('.photos img', v).forEach(i => i.onclick = () => photoView(i.dataset.full));
+}
+function photoView(src) {
+  if (src.indexOf('data:') === 0) modal('Site photo', `<img src="${esc(src)}" alt="site photo" style="width:100%;border-radius:8px">`);
+  else window.open(src, '_blank');
+}
+function tpiForm(s) {
+  const list = peopleOf([R.TPI], s.DO).map(p => [p.Email, p.Name]);
+  const m = modal('Assign TPI – ' + s['RO Name'], `<label>TPI<select id="tsel">${opts(list, '', 'Choose')}</select></label><div class="small muted" style="margin-top:8px">One TPI per site. After this, only the Admin can change it.</div>`,
+    '<button class="btn" data-close>Cancel</button><button class="btn primary" id="tok">Assign</button>');
+  $('#tok', m).onclick = async () => {
+    const t = $('#tsel', m).value;
+    if (!t) return toast('Choose the TPI', true);
+    try { await run(() => api('saveSite', { site: Object.assign({}, s, { 'TPI Email': t }) }), 'Saving…'); closeModal(); toast('TPI assigned'); await reload(); goSite(s.SiteID); } catch (e) { }
+  };
+}
+
+function tabProgress(T, s, st) {
+  const u = U(), id = s.SiteID, acts = actsOf(id), t = today();
+  const ps = s['Plan Status'] || 'Draft';
+  let act = '';
+  if (ps === 'Draft' && canPlan(u, s)) act = `<button class="btn" id="pedit">${acts.length ? 'Edit plan' : 'Enter plan'}</button>${acts.length ? '<button class="btn primary" id="psub">Submit to EIC</button>' : ''}`;
+  if (ps === 'Submitted' && canApprove(u, s)) act = `<button class="btn" id="pedit">Edit</button><button class="btn" id="pback">Send back</button><button class="btn primary" id="papp">Approve and lock</button>`;
+  if (ps === 'Approved' && isAdmin(u)) act = `<button class="btn sm danger" id="punlock">Unlock plan</button>`;
+  const note = ps === 'Approved' ? `Approved by ${esc(nm(s['Plan Approved By']))} on ${dshow(s['Plan Approved On'])}. It is the fixed baseline for all delay figures.`
+    : ps === 'Submitted' ? 'Submitted by the SIC, waiting for EIC approval.' : 'Draft. The SIC enters the activities and dates from the contractor\'s bar chart and submits it to the EIC.';
+  const work = canWork(u, s) && st.planOK && !st.done;
+  T.innerHTML = `<div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Site construction plan <span class="pill ${ps === 'Approved' ? 'st-ontrack' : 'st-pending'}">${esc(ps)}</span></h3><div class="spacer"></div>${act}</div>
+    <div class="small muted" style="margin-bottom:10px">${note}</div><div class="gantt tw">${gantt(s, acts, st)}</div></div>
+    ${acts.length ? `<div class="card"><h3>Activities</h3><div class="tw"><table class="t"><thead><tr><th>Code</th><th>Activity</th><th>Part</th><th class="num">Wt</th><th>Planned</th><th>Actual</th><th class="num">Done</th><th class="num">Delay</th></tr></thead><tbody>
+    ${acts.map(a => { const d = actDelay(a, t); return `<tr><td>${esc(a.Code)}</td><td>${esc(a.Activity)}</td><td>${esc(a.Part || '')}</td><td class="num">${num(a.Weight) || 1}</td>
+      <td class="nowrap">${dshow(a['Planned Start'])} → ${dshow(a['Planned Finish'])}</td><td class="nowrap">${a['Actual Start'] ? dshow(a['Actual Start']) + ' → ' + (a['Actual Finish'] ? dshow(a['Actual Finish']) : '…') : '—'}</td>
+      <td class="num">${num(a.Pct)}%</td><td class="num" style="color:${d ? 'var(--red)' : 'inherit'}">${d ? d + ' d' : '—'}</td></tr>`; }).join('')}
+    </tbody></table></div>${work ? `<div style="margin-top:10px"><a class="btn accent" href="#/dpr?site=${encodeURIComponent(id)}">Update progress in today's daily report</a></div>` : ''}</div>` : ''}`;
+  const on = (sel, fn) => { const el = $(sel, T); if (el) el.onclick = fn; };
+  on('#pedit', () => planEditor(s, acts));
+  on('#psub', () => planStatus(s, 'Submitted', 'Submit the Site construction plan to the EIC for approval?'));
+  on('#papp', () => planStatus(s, 'Approved', 'Approve and lock the Site construction plan? It becomes the fixed baseline for delay.'));
+  on('#pback', () => planStatus(s, 'Draft', 'Send the plan back to the SIC for correction?'));
+  on('#punlock', () => planStatus(s, 'Draft', 'Unlock the approved plan? Delay figures change once it is edited.'));
+}
+function photoThumb(p) { return p.indexOf('demo:') === 0 ? (Demo.photos[p] || '') : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p) + '&sz=w320'; }
+function photoFull(p) { return p.indexOf('demo:') === 0 ? (Demo.photos[p] || '') : 'https://drive.google.com/file/d/' + encodeURIComponent(p) + '/view'; }
+const photoStrip = list => `<div class="photos">${String(list || '').split(',').filter(Boolean).map(p => `<img src="${esc(photoThumb(p))}" data-full="${esc(photoFull(p))}" alt="site photo" loading="lazy">`).join('')}</div>`;
+
+function tabDPR(T, s, st) {
+  const u = U(), rows = of('dpr', s.SiteID).sort((a, b) => a.Date < b.Date ? 1 : -1);
+  const work = canWork(u, s) && st.planOK && !st.done;
+  T.innerHTML = `<div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Daily progress reports</h3><div class="spacer"></div>${work ? `<a class="btn accent" href="#/dpr?site=${encodeURIComponent(s.SiteID)}">+ Today's report</a>` : ''}</div>
+    <div class="small muted" style="margin-bottom:8px">One report per site per day; a second save on the same day corrects it. For monitoring only.</div>
+    ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Date</th><th class="num">Manpower</th><th>Work done</th><th>Progress change</th><th>Photos</th><th>By</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td class="nowrap">${dshow(x.Date)}</td><td class="num">${esc(x.Manpower || '')}</td><td>${esc(x['Work Done'] || '')}${x.GPS ? `<div class="small muted">GPS ${esc(x.GPS)}</div>` : ''}</td>
+      <td class="small">${esc(String(x.Progress || '').replace(/>/g, ' → '))}</td><td>${photoStrip(x.Photos)}</td><td class="small">${esc(nm(x.By))}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">No daily report yet.</div>'}</div>`;
+}
+
+const REG = {
+  mat: { table: 'Materials', key: 'materials', id: 'MID', title: 'Material receipts', btn: '+ Material receipt',
+    cols: [['Date', 'Date', 'date', 1], ['Material', 'Material', '', 1], ['Make', 'Make / brand'], ['Quantity', 'Quantity', 'number', 1], ['Unit', 'Unit', ['Bags', 'MT', 'Cum', 'Sqm', 'Nos', 'Rmt', 'Kg', 'Litre', 'Set']], ['Challan No', 'Challan / invoice no.'], ['Remarks', 'Remarks']] },
+  test: { table: 'Tests', key: 'tests', id: 'TID', title: 'Testing register', btn: '+ Test entry',
+    cols: [['Date', 'Date', 'date', 1], ['Test', 'Test', '', 1], ['Element', 'Material / element'], ['Sample Ref', 'Sample ref.'], ['Lab', 'Lab'], ['Result', 'Result', ['Awaited', 'Pass', 'Fail'], 1], ['Report No', 'Report no.'], ['Remarks', 'Remarks']] },
+  mb: { table: 'MB', key: 'mb', id: 'MBID', title: 'Measurement book (MB)', btn: '+ MB entry',
+    cols: [['Date', 'Date', 'date', 1], ['MB No', 'MB no.', '', 1], ['Pages', 'Pages'], ['Measured Up To', 'Measured up to (items / stage)'], ['Value Upto (Rs lakh)', 'Value up to date (Rs lakh)', 'number', 1], ['Remarks', 'Remarks']] }
+};
+function regTab(kind) {
+  return (T, s, st) => {
+    const g = REG[kind], u = U();
+    const rows = of(g.key, s.SiteID).sort((a, b) => a.Date < b.Date ? 1 : -1);
+    const can = canWork(u, s);
+    T.innerHTML = `<div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">${g.title}</h3><div class="spacer"></div>${can ? `<button class="btn primary" id="radd">${g.btn}</button>` : ''}</div>
+      ${kind === 'mb' ? `<div class="notice">MB made up to: <b>${mbText(st.mb)}</b>${st.mb && s['Contract Value (Rs lakh)'] ? ` (${(num(st.mb['Value Upto (Rs lakh)']) / num(s['Contract Value (Rs lakh)']) * 100).toFixed(0)}% of contract value)` : ''}</div>` : ''}
+      ${rows.length ? `<div class="tw"><table class="t"><thead><tr>${g.cols.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>By</th>${can ? '<th></th>' : ''}</tr></thead><tbody>
+      ${rows.map((r, i) => `<tr>${g.cols.map(c => `<td class="${c[2] === 'number' ? 'num' : ''}">${c[2] === 'date' ? dshow(r[c[0]]) : c[0] === 'Result' ? `<span class="pill ${r.Result === 'Pass' ? 'st-ontrack' : r.Result === 'Fail' ? 'st-delayed' : 'st-watch'}">${esc(r.Result)}</span>` : esc(r[c[0]] || '')}</td>`).join('')}
+        <td class="small">${esc(nm(r.By))}</td>${can ? `<td><button class="btn sm" data-e="${i}">Edit</button></td>` : ''}</tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">No entries yet.</div>'}</div>`;
+    if (can) { $('#radd', T).onclick = () => entryForm(kind, s, null); $$('[data-e]', T).forEach(b => b.onclick = () => entryForm(kind, s, rows[Number(b.dataset.e)])); }
+  };
+}
+const tabMaterials = regTab('mat'), tabTests = regTab('test'), tabMB = regTab('mb');
+function entryForm(kind, s, r) {
+  const g = REG[kind], x = r || { Date: today(), Result: 'Awaited' };
+  const body = `<div class="form">${g.cols.map(c => {
+    const req = c[3] ? ' *' : '';
+    if (Array.isArray(c[2])) return `<label>${esc(c[1])}${req}<select name="${esc(c[0])}">${opts(c[2], x[c[0]], c[3] ? null : '—')}</select></label>`;
+    return `<label class="${c[0] === 'Remarks' || c[0] === 'Measured Up To' ? 'full' : ''}">${esc(c[1])}${req}<input name="${esc(c[0])}" type="${c[2] || 'text'}" ${c[2] === 'date' ? `max="${today()}"` : ''} step="any" value="${esc(x[c[0]] || '')}"></label>`;
+  }).join('')}</div>`;
+  const m = modal((r ? 'Edit – ' : '') + g.title + ' · ' + s['RO Name'], body, '<button class="btn" data-close>Cancel</button><button class="btn primary" id="esave">Save</button>');
+  $('#esave', m).onclick = async () => {
+    const d = formData(m);
+    for (const c of g.cols) if (c[3] && !d[c[0]]) return toast(c[1] + ' is required', true);
+    if (d.Date > today()) return toast('Date cannot be in the future', true);
+    d.SiteID = s.SiteID;
+    if (r) d[g.id] = r[g.id];
+    try { await run(() => api('saveEntry', { table: g.table, entry: d }), 'Saving…'); closeModal(); toast('Saved'); await reload(); goSite(s.SiteID, kind); } catch (e) { }
+  };
+}
+
+function tabHind(T, s, st) {
+  const u = U(), t = today(), acts = actsOf(s.SiteID);
+  const hs = of('hindrances', s.SiteID).sort((a, b) => a.From < b.From ? 1 : -1);
+  const actName = c => { const a = acts.find(x => String(x.Code) === String(c)); return a ? a.Activity : 'Whole site'; };
+  const conf = canConfirm(u, s);
+  T.innerHTML = `<div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Hindrance register</h3><div class="spacer"></div>${canWork(u, s) ? `<button class="btn primary" id="hadd">${conf ? '+ Record hindrance' : '+ Raise hindrance'}</button>` : ''}</div>
+    <div class="small muted" style="margin-bottom:8px">The TPI raises a hindrance; the SIC confirms it. Only confirmed hindrances count in delay. Overlapping periods are counted once:
+      IOCL ${st.hd.IOCL} d · LOI holder ${st.hd['LOI holder']} d · Contractor ${st.hd.Contractor} d.</div>
+    ${hs.length ? `<div class="tw"><table class="t"><thead><tr><th>From</th><th>To</th><th class="num">Days</th><th>Responsible</th><th>Activity</th><th>Hindrance</th><th>Status</th>${conf ? '<th></th>' : ''}</tr></thead><tbody>
+    ${hs.map(h => `<tr><td class="nowrap">${dshow(h.From)}</td><td class="nowrap">${h.To ? dshow(h.To) : 'continuing'}</td><td class="num">${days(h.From, h.To || t) + 1}</td><td>${esc(h.Party)}</td><td>${esc(h.Code ? actName(h.Code) : 'Whole site')}</td>
+      <td>${esc(h.Cause)}${h.Remark ? `<div class="small muted">${esc(h.Remark)}</div>` : ''}<div class="small muted">by ${esc(nm(h.By))}${h['Confirmed By'] && h['Confirmed By'] !== h.By ? ', confirmed by ' + esc(nm(h['Confirmed By'])) : ''}</div></td>
+      <td>${h.Status === 'Closed' ? '<span class="pill st-completed">Closed</span>' : h.Status === 'Raised' ? '<span class="pill st-delayed">Raised – to confirm</span>' : '<span class="pill st-watch">Open</span>'}</td>
+      ${conf ? `<td><button class="btn sm ${h.Status === 'Raised' ? 'primary' : ''}" data-h="${esc(h.HID)}">${h.Status === 'Raised' ? 'Confirm' : h.Status === 'Closed' ? 'Edit' : 'Close / edit'}</button></td>` : ''}</tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">No hindrance recorded.</div>'}</div>`;
+  if ($('#hadd', T)) $('#hadd', T).onclick = () => hindForm(s, null);
+  $$('[data-h]', T).forEach(b => b.onclick = () => hindForm(s, hs.find(h => h.HID === b.dataset.h)));
+}
+function hindForm(s, h) {
+  const u = U();
+  const sites = S.sites.filter(x => canWork(u, x) && !ST[x.SiteID].done);
+  const x = h || { SiteID: s ? s.SiteID : '', From: today(), Party: '' };
+  const conf = s ? canConfirm(u, s) : false;
+  const siteSel = s ? `<label>Site<input value="${esc(s['RO Name'] + ' (' + s.SiteID + ')')}" disabled></label>`
+    : `<label>Site *<select name="SiteID" id="hsite">${opts(sites.map(y => [y.SiteID, y['RO Name'] + ' (' + y.SiteID + ')']), '', 'Choose site')}</select></label>`;
+  const actOpts = sid => '<option value="">Whole site</option>' + actsOf(sid).map(a => `<option value="${esc(a.Code)}" ${String(a.Code) === String(x.Code) ? 'selected' : ''}>${esc(a.Code + ' ' + a.Activity)}</option>`).join('');
+  const body = `<div class="form">${siteSel}<label>Activity affected<select name="Code" id="hact">${actOpts(x.SiteID)}</select></label>
+    <label>Hindrance from *<input name="From" type="date" value="${esc(x.From)}"></label><label>Hindrance to (blank if continuing)<input name="To" type="date" value="${esc(x.To || '')}"></label>
+    <label>Who is responsible? *<select name="Party">${opts(['IOCL', 'LOI holder', 'Contractor'], x.Party, 'Choose')}</select></label>
+    <label class="full">Hindrance *<textarea name="Cause" placeholder="e.g. Canopy drawing approval pending">${esc(x.Cause || '')}</textarea></label>
+    <label class="full">Remark / letter reference<input name="Remark" value="${esc(x.Remark || '')}"></label></div>
+    <div class="small muted">${h && h.Status === 'Raised' ? 'Saving confirms this hindrance; it then counts in the delay figures.' : conf || !s ? 'Giving a "to" date closes the hindrance.' : 'Your entry goes to the SIC for confirmation.'}</div>`;
+  const m = modal(h ? (h.Status === 'Raised' ? 'Confirm hindrance' : 'Edit hindrance') : 'Hindrance', body, `<button class="btn" data-close>Cancel</button><button class="btn primary" id="hsave">${h && h.Status === 'Raised' ? 'Confirm' : 'Save'}</button>`);
+  if ($('#hsite', m)) $('#hsite', m).onchange = e => { $('#hact', m).innerHTML = actOpts(e.target.value); };
+  $('#hsave', m).onclick = async () => {
+    const d = formData(m);
+    d.SiteID = s ? s.SiteID : d.SiteID;
+    if (!d.SiteID) return toast('Choose the site', true);
+    if (!d.From || !d.Party || !d.Cause) return toast('Fill the starred fields', true);
+    if (d.To && d.To < d.From) return toast('"To" date is before "from" date', true);
+    if (h) { d.HID = h.HID; d.confirm = true; }
+    try { await run(() => api('saveHindrance', { hindrance: d }), 'Saving…'); closeModal(); toast('Hindrance saved'); await reload(); if (s) goSite(s.SiteID, 'hind'); else route(); } catch (e) { }
+  };
+}
+
+function tabLetters(T, s) {
+  const u = U(), rows = of('letters', s.SiteID).sort((a, b) => a.Date < b.Date ? 1 : -1);
+  const kinds = ['Site instruction', 'Contractual letter'].filter(k => canLetter(u, s, k));
+  T.innerHTML = `<div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Letter log</h3><div class="spacer"></div>${kinds.length ? '<button class="btn primary" id="ladd">+ Log letter</button>' : ''}</div>
+    <div class="small muted" style="margin-bottom:8px">The SIC issues site instructions; the EIC issues contractual letters. Both see the full log.</div>
+    ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Kind</th><th>Ref no.</th><th>Subject</th><th>Issued by</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="nowrap">${dshow(r.Date)}</td><td>${r.Kind === 'Contractual letter' ? '<span class="pill st-delayed">Contractual</span>' : '<span class="pill st-pending">Site instruction</span>'}</td><td>${esc(r['Ref No'] || '')}</td><td>${esc(r.Subject)}</td><td class="small">${esc(nm(r['Issued By']))}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">No letters logged.</div>'}</div>`;
+  if ($('#ladd', T)) $('#ladd', T).onclick = () => {
+    const m = modal('Log letter – ' + s['RO Name'], `<div class="form"><label>Kind *<select name="Kind">${opts(kinds, kinds[0])}</select></label><label>Date *<input name="Date" type="date" value="${today()}"></label>
+      <label>Reference no.<input name="Ref No"></label><label class="full">Subject *<textarea name="Subject" placeholder="e.g. Increase labour on canopy work"></textarea></label></div>`,
+      '<button class="btn" data-close>Cancel</button><button class="btn primary" id="lsave">Save</button>');
+    $('#lsave', m).onclick = async () => {
+      const d = formData(m); d.SiteID = s.SiteID;
+      if (!d.Date || !d.Subject) return toast('Date and subject are required', true);
+      try { await run(() => api('saveLetter', { letter: d }), 'Saving…'); closeModal(); toast('Letter logged'); await reload(); goSite(s.SiteID, 'let'); } catch (e) { }
+    };
+  };
+}
+function tabHistory(T, s) {
+  const rows = of('assignments', s.SiteID).sort((a, b) => a.From < b.From ? 1 : -1);
+  T.innerHTML = `<div class="card"><h3>People on this site</h3><div class="kv" style="margin-bottom:14px">
+      <div><span>EIC</span>${esc(nm(s['EIC Email']))}<div class="small muted">${esc(s['EIC Email'] || '')}</div></div>
+      <div><span>Site-in-Charge</span>${esc(nm(s['SIC Email']))}<div class="small muted">${esc(s['SIC Email'] || '')}</div></div>
+      <div><span>TPI</span>${esc(nm(s['TPI Email']))}<div class="small muted">${esc(s['TPI Email'] || '')}</div></div></div>
+    <h3>Assignment history</h3>${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Role</th><th>Person</th><th>From</th><th>To</th><th>Changed by</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.Role)}</td><td>${esc(nm(r.Email))}</td><td>${dshow(r.From)}</td><td>${r.To ? dshow(r.To) : 'present'}</td><td class="small">${esc(nm(r['Changed By']))}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">No history.</div>'}<div class="small muted" style="margin-top:8px">Changes after the first assignment are made by the Admin.</div></div>`;
+}
+
+function gantt(s, acts, st) {
+  if (!acts.length) return '<div class="empty">No activities yet.</div>';
+  const t = today(), ds = [t];
+  acts.forEach(a => ['Planned Start', 'Planned Finish', 'Actual Start', 'Actual Finish'].forEach(k => { if (a[k]) ds.push(a[k]); }));
+  if (st.contractEnd) ds.push(st.contractEnd);
+  ds.sort();
+  const lo = addDays(ds[0], -4), hi = addDays(ds[ds.length - 1], 6);
+  const L = 250, W = 650, top = 44, rh = 30, span = Math.max(1, days(lo, hi));
+  const X = d => L + days(lo, d) / span * W;
+  const H = top + acts.length * rh + 44;
+  let g = '', i = 0;
+  let m = new Date(toD(lo).getFullYear(), toD(lo).getMonth() + 1, 1);
+  const step = span > 400 ? 3 : span > 200 ? 2 : 1;
+  while (ymd(m) <= hi) {
+    const d = ymd(m);
+    if (i % step === 0) g += `<line x1="${X(d)}" x2="${X(d)}" y1="${top - 8}" y2="${H - 36}" class="g-grid"/><text x="${X(d) + 3}" y="${top - 14}" class="g-tick">${MON[m.getMonth()]} ${String(m.getFullYear()).slice(2)}</text>`;
+    m = new Date(m.getFullYear(), m.getMonth() + 1, 1); i++;
+  }
+  acts.forEach((a, k) => {
+    const y = top + k * rh;
+    if (k % 2 === 0) g += `<rect x="0" y="${y}" width="${L + W + 10}" height="${rh}" fill="#f8fafc"/>`;
+    g += `<text x="8" y="${y + 19}" class="g-lbl">${esc(cut(a.Code + '  ' + a.Activity, 36))}</text>`;
+    if (a['Planned Start'] && a['Planned Finish']) g += `<rect x="${X(a['Planned Start'])}" y="${y + 6}" width="${Math.max(2, X(addDays(a['Planned Finish'], 1)) - X(a['Planned Start']))}" height="7" rx="2" fill="#b8c3d6"><title>Plan: ${dshow(a['Planned Start'])} to ${dshow(a['Planned Finish'])}</title></rect>`;
+    if (a['Actual Start']) {
+      const end = a['Actual Finish'] || t, d = actDelay(a, t);
+      const col = d > 0 ? 'var(--red)' : num(a.Pct) >= 100 ? 'var(--green)' : 'var(--navy)';
+      g += `<rect x="${X(a['Actual Start'])}" y="${y + 15}" width="${Math.max(2, X(addDays(end, 1)) - X(a['Actual Start']))}" height="9" rx="2" fill="${col}"><title>Actual: ${dshow(a['Actual Start'])} to ${a['Actual Finish'] ? dshow(a['Actual Finish']) : 'today'} · ${num(a.Pct)}%</title></rect>`;
+      g += `<text x="${X(addDays(end, 1)) + 4}" y="${y + 23}" class="g-pct">${num(a.Pct)}%${d ? ' · ' + d + 'd late' : ''}</text>`;
+    }
+  });
+  const line = (d, col, lbl, dy) => `<line x1="${X(d)}" x2="${X(d)}" y1="${top - 4}" y2="${H - 36}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${X(d)}" y="${H - 22 + dy}" text-anchor="middle" font-size="11" fill="${col}">${lbl} ${dshow(d)}</text>`;
+  if (st.contractEnd) g += line(st.contractEnd, 'var(--navy)', 'Contract end', 0);
+  if (!st.done) g += line(t, 'var(--orange)', 'Today', 13);
+  const lg = `<g transform="translate(8,${H - 30})"><rect width="18" height="7" fill="#b8c3d6"/><text x="24" y="8" class="g-tick">Plan</text>
+    <rect x="70" width="18" height="9" fill="var(--navy)"/><text x="94" y="8" class="g-tick">Actual</text><rect x="140" width="18" height="9" fill="var(--green)"/><text x="164" y="8" class="g-tick">Done on time</text><rect x="250" width="18" height="9" fill="var(--red)"/><text x="274" y="8" class="g-tick">Late</text></g>`;
+  return `<svg viewBox="0 0 ${L + W + 120} ${H}" width="100%" role="img" aria-label="Gantt chart, plan versus actual">${g}${lg}</svg>`;
+}
+function planStatus(s, status, q) {
+  const m = modal('Site construction plan', `<p>${esc(q)}</p>`, '<button class="btn" data-close>Cancel</button><button class="btn primary" id="pok">Yes</button>');
+  $('#pok', m).onclick = async () => {
+    try { await run(() => api('setPlanStatus', { siteId: s.SiteID, status }), 'Saving…'); closeModal(); toast('Done'); await reload(); goSite(s.SiteID); } catch (e) { }
+  };
+}
+const STD_ACTS = [
+  ['A01', 'Site clearance and levelling', 'Site', 0, 10, 2], ['A02', 'Boundary wall', 'Site', 5, 30, 6],
+  ['A03', 'Tank pit excavation', 'Tank farm', 10, 10, 4], ['A04', 'Tank installation and backfilling', 'Tank farm', 20, 15, 8],
+  ['A05', 'Sales building', 'Building', 15, 45, 12], ['A06', 'Canopy foundation', 'Forecourt', 25, 15, 6],
+  ['A07', 'Canopy structure and roofing', 'Forecourt', 40, 20, 10], ['A08', 'DU islands', 'Forecourt', 50, 10, 4],
+  ['A09', 'Driveway and RCC paving', 'Forecourt', 55, 25, 12], ['A10', 'Electrical works and earthing', 'Services', 45, 30, 10],
+  ['A11', 'Plumbing, air and water', 'Services', 60, 15, 4], ['A12', 'Signage and branding', 'Finishing', 75, 10, 6],
+  ['A13', 'Final finishing and handover', 'Finishing', 85, 10, 6]
+];
+function planEditor(s, acts) {
+  let rows = acts.map(a => ({ Code: a.Code, Activity: a.Activity, Part: a.Part, Weight: a.Weight || 1, 'Planned Start': a['Planned Start'], 'Planned Finish': a['Planned Finish'] }));
+  const body = `<div class="notice">Enter the construction activities and dates from the contractor's bar chart. Weight decides how much each activity counts in overall progress, e.g. its share of the contract value.</div>
+    <div class="toolbar"><button class="btn sm" id="padd">+ Add row</button><button class="btn sm" id="pstd">Fill standard RO list</button><span class="small muted" id="pinfo"></span></div>
+    <div class="tw"><table class="t plan-ed"><thead><tr><th>Code</th><th>Activity</th><th>Part of site</th><th>Weight</th><th>Planned start</th><th>Planned finish</th><th></th></tr></thead><tbody id="prows"></tbody></table></div>`;
+  const m = modal('Site construction plan – ' + s['RO Name'], body, '<button class="btn" data-close>Cancel</button><button class="btn primary" id="psave">Save plan</button>', true);
+  const sync = () => { $$('#prows tr', m).forEach((tr, i) => { $$('[data-f]', tr).forEach(inp => { rows[i][inp.dataset.f] = inp.value.trim(); }); }); };
+  const draw = () => {
+    $('#prows', m).innerHTML = rows.map((r, i) => `<tr>
+      <td style="width:70px"><input data-f="Code" value="${esc(r.Code)}"></td><td style="min-width:220px"><input data-f="Activity" value="${esc(r.Activity)}"></td>
+      <td style="width:130px"><input data-f="Part" value="${esc(r.Part || '')}"></td><td style="width:70px"><input data-f="Weight" type="number" min="0" step="any" value="${esc(r.Weight)}"></td>
+      <td style="width:150px"><input data-f="Planned Start" type="date" value="${esc(r['Planned Start'] || '')}"></td><td style="width:150px"><input data-f="Planned Finish" type="date" value="${esc(r['Planned Finish'] || '')}"></td>
+      <td><button class="btn sm danger" data-del="${i}">✕</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No rows. Add rows or fill the standard list.</td></tr>';
+    $$('[data-del]', m).forEach(b => b.onclick = () => { sync(); rows.splice(Number(b.dataset.del), 1); draw(); });
+    $('#pinfo', m).textContent = rows.length + ' activities';
+  };
+  $('#padd', m).onclick = () => { sync(); rows.push({ Code: 'A' + pad(rows.length + 1), Activity: '', Part: '', Weight: 1 }); draw(); };
+  $('#pstd', m).onclick = () => {
+    sync();
+    const base = s['Start Date'] || s['WO Date'] || today();
+    const span = s['Contract Completion'] ? Math.max(30, days(base, s['Contract Completion']) + 1) : 95, k = span / 95;
+    rows = STD_ACTS.map(a => ({ Code: a[0], Activity: a[1], Part: a[2], Weight: a[5], 'Planned Start': addDays(base, Math.round(a[3] * k)), 'Planned Finish': addDays(base, Math.max(Math.round(a[3] * k), Math.round((a[3] + a[4]) * k) - 1)) }));
+    draw(); toast('Standard list filled over the contract period. Check the dates against the contractor\'s bar chart.');
+  };
+  $('#psave', m).onclick = async () => {
+    sync();
+    for (const r of rows) {
+      if (!r.Activity) return toast('Every row needs an activity name', true);
+      if (!r['Planned Start'] || !r['Planned Finish']) return toast('Give planned dates for ' + r.Activity, true);
+      if (r['Planned Finish'] < r['Planned Start']) return toast(r.Activity + ': finish is before start', true);
+    }
+    try { await run(() => api('savePlan', { siteId: s.SiteID, activities: rows }), 'Saving plan…'); closeModal(); toast('Plan saved'); await reload(); goSite(s.SiteID); } catch (e) { }
+  };
+  draw();
+}
+
+/* ============================== daily progress report (mobile first) ============================== */
+let GPS = null, GPS_STATE = 'idle', PHOTOS = [];
+function getGPS() {
+  if (!navigator.geolocation) { GPS_STATE = 'none'; return Promise.resolve(null); }
+  GPS_STATE = 'wait';
+  return new Promise(res => navigator.geolocation.getCurrentPosition(
+    p => { GPS = { lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) }; GPS_STATE = 'ok'; res(GPS); },
+    () => { GPS = null; GPS_STATE = 'none'; res(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }));
+}
+const gpsText = () => GPS ? `GPS ${GPS.lat}, ${GPS.lng} (±${GPS.acc} m)` : 'GPS not available';
+async function prepPhoto(file, lines) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not read the photo')); i.src = url; });
+    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, w, h);
+    const fs = Math.max(14, Math.round(w / 48)), bh = Math.round(fs * 1.45 * lines.length + fs * 0.7);
+    x.fillStyle = 'rgba(0,0,0,0.58)'; x.fillRect(0, h - bh, w, bh);
+    x.fillStyle = '#fff'; x.font = `600 ${fs}px system-ui, Arial, sans-serif`;
+    lines.forEach((l, i) => x.fillText(l, Math.round(fs * 0.6), Math.round(h - bh + fs * 1.25 + i * fs * 1.45)));
+    return c.toDataURL('image/jpeg', 0.72);
+  } finally { URL.revokeObjectURL(url); }
+}
+function viewDPR(v, siteId) {
+  const u = U();
+  const sites = S.sites.filter(s => canWork(u, s) && ST[s.SiteID].planOK && !ST[s.SiteID].done).sort((a, b) => a['RO Name'] < b['RO Name'] ? -1 : 1);
+  if (!sites.length) { v.innerHTML = '<div class="card empty">No site is open for daily reports. A site needs an approved Site construction plan first.</div>'; return; }
+  if (!sites.some(s => s.SiteID === siteId)) siteId = sites.length === 1 ? sites[0].SiteID : '';
+  PHOTOS = [];
+  v.innerHTML = `<div class="upd"><div class="card"><h2>Daily progress report</h2><div class="small muted">${dshow(today())} · one report per site per day</div>
+    <label style="margin-top:12px">Site<select id="usite">${opts(sites.map(s => [s.SiteID, s['RO Name'] + ' · ' + s.SiteID]), siteId, 'Choose site')}</select></label>
+    <div id="ubody"></div></div></div>`;
+  let showDone = false;
+  const drawBody = () => {
+    const sid = $('#usite').value, b = $('#ubody');
+    if (!sid) { b.innerHTML = ''; return; }
+    const s = siteById(sid), acts = actsOf(sid);
+    const ex = of('dpr', sid).find(x => x.Date === today());
+    const list = acts.filter(a => showDone || num(a.Pct) < 100);
+    b.innerHTML = `${ex ? `<div class="notice" style="margin-top:12px">Today's report was already saved by ${esc(nm(ex.By))}. Saving again corrects it, and new photos are added.</div>` : ''}
+      <h3 style="margin-top:14px">Work done so far (%)</h3>
+      <div class="small muted" style="margin-bottom:6px">Change only the activities that moved today. ${acts.length - list.length ? `<a href="#" id="tgl">${showDone ? 'Hide' : 'Show'} ${acts.filter(a => num(a.Pct) >= 100).length} finished activities</a>` : ''}</div>
+      <div class="dpr-list">${list.map(a => `<div class="dpr-row" data-code="${esc(a.Code)}"><div class="dpr-name"><b>${esc(a.Activity)}</b><div class="small muted">${esc(a.Code)} · plan ${dshow(a['Planned Start'])} → ${dshow(a['Planned Finish'])} · now ${num(a.Pct)}%</div></div>
+        <div class="dpr-in"><input type="number" min="0" max="100" step="5" class="dp" value="${num(a.Pct)}" data-was="${num(a.Pct)}" aria-label="% done for ${esc(a.Activity)}"><span>%</span></div>
+        <div class="dpr-dates" ${num(a.Pct) > 0 ? '' : 'hidden'}><label>Started<input type="date" class="ds" max="${today()}" value="${esc(a['Actual Start'] || '')}"></label><label class="fin" ${num(a.Pct) >= 100 ? '' : 'hidden'}>Finished<input type="date" class="df" max="${today()}" value="${esc(a['Actual Finish'] || '')}"></label></div></div>`).join('')}</div>
+      <div class="form" style="margin-top:12px"><label>Manpower on site today<input type="number" id="uman" min="0" value="${esc(ex ? ex.Manpower : '')}"></label></div>
+      <label style="margin-top:12px">Work done today / remarks<textarea id="urem" placeholder="Work done, materials arrived, problems at site">${esc(ex ? ex['Work Done'] : '')}</textarea></label>
+      <label style="margin-top:12px">Site photos (up to 6)<input type="file" id="uph" accept="image/*" capture="environment" multiple></label>
+      <div class="small muted" id="ugps" style="margin-top:4px"></div><div class="photos prev" id="uprev" style="margin-top:8px"></div>
+      <button class="btn accent" id="usave" style="width:100%;margin-top:16px;padding:12px">Save daily report</button>`;
+    if ($('#tgl', b)) $('#tgl', b).onclick = e => { e.preventDefault(); showDone = !showDone; drawBody(); };
+    $$('.dpr-row', b).forEach(r => {
+      const inp = $('.dp', r);
+      inp.oninput = () => {
+        const p = Number(inp.value);
+        $('.dpr-dates', r).hidden = !(p > 0);
+        $('.fin', r).hidden = !(p >= 100);
+        if (p > 0 && !$('.ds', r).value) $('.ds', r).value = today();
+        if (p >= 100 && !$('.df', r).value) $('.df', r).value = today();
+        r.classList.toggle('chg', String(p) !== inp.dataset.was);
+      };
+    });
+    const showGps = () => { $('#ugps').textContent = GPS_STATE === 'wait' ? 'Getting GPS location…' : gpsText() + ' · photos are stamped with site, date, time and GPS.'; };
+    showGps();
+    if (GPS_STATE !== 'ok') getGPS().then(() => { if ($('#ugps')) showGps(); });
+    const drawPrev = () => {
+      $('#uprev').innerHTML = PHOTOS.map((p, i) => `<div style="position:relative"><img src="${p}" alt="photo ${i + 1}"><button class="btn sm danger" data-rm="${i}" style="position:absolute;top:2px;right:2px;padding:0 6px">✕</button></div>`).join('');
+      $$('[data-rm]').forEach(x => x.onclick = () => { PHOTOS.splice(Number(x.dataset.rm), 1); drawPrev(); });
+    };
+    drawPrev();
+    $('#uph').onchange = async e => {
+      const files = Array.from(e.target.files || []).slice(0, 6 - PHOTOS.length);
+      const now = new Date();
+      const stamp = [`${s.SiteID} · ${cut(s['RO Name'], 40)}`, `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`, gpsText()];
+      await run(async () => { for (const f of files) PHOTOS.push(await prepPhoto(f, stamp)); }, 'Preparing photos…').catch(() => { });
+      e.target.value = '';
+      drawPrev();
+    };
+    $('#usave').onclick = async () => {
+      const t = today(), items = [];
+      for (const r of $$('.dpr-row', b)) {
+        const a = acts.find(x => String(x.Code) === r.dataset.code);
+        const p = $('.dp', r).value === '' ? NaN : Number($('.dp', r).value);
+        if (!(p >= 0 && p <= 100)) return toast(a.Activity + ': enter 0 to 100', true);
+        const sd = $('.ds', r).value, fd = p >= 100 ? $('.df', r).value : '';
+        if (sd > t || fd > t) return toast(a.Activity + ': dates cannot be in the future', true);
+        if (p >= 100 && !fd) return toast(a.Activity + ': give the finish date', true);
+        if (fd && sd && fd < sd) return toast(a.Activity + ': finish is before start', true);
+        if (p !== num(a.Pct) || (sd || '') !== (a['Actual Start'] || '') || (fd || '') !== (a['Actual Finish'] || '')) items.push({ Code: a.Code, Pct: p, 'Actual Start': sd, 'Actual Finish': fd });
+      }
+      const rem = $('#urem').value.trim();
+      if (!items.length && !rem && !PHOTOS.length) return toast('Nothing to save: change a %, write the work done or add a photo', true);
+      const d = { SiteID: sid, items, Manpower: $('#uman').value, 'Work Done': rem, GPS: GPS ? `${GPS.lat}, ${GPS.lng}` : '', photos: PHOTOS.map(p => ({ data: p.split(',')[1] })) };
+      try {
+        await run(() => api('saveDPR', { dpr: d }), PHOTOS.length ? 'Uploading photos…' : 'Saving…');
+        toast('Daily report saved'); PHOTOS = [];
+        await reload(); goSite(sid, 'dpr');
+      } catch (e) { }
+    };
+  };
+  $('#usite').onchange = () => { PHOTOS = []; drawBody(); };
+  drawBody();
+}
+
+/* ============================== hindrance register ============================== */
+let HF = { st: 'Open', party: '' };
+function viewHind(v) {
+  const u = U();
+  const ids = new Set(visibleSites().map(s => s.SiteID));
+  const canAdd = S.sites.some(s => canWork(u, s));
+  v.innerHTML = `<div class="toolbar"><h2 style="margin:0">Hindrance register${DOF ? ' · ' + esc(DOF) : ''}</h2><div class="spacer"></div>
+    <select id="hst">${opts([['', 'All'], ['Raised', 'Raised – to confirm'], ['Open', 'Open'], ['Closed', 'Closed']], HF.st)}</select>
+    <select id="hpa">${opts(['IOCL', 'LOI holder', 'Contractor'], HF.party, 'All parties')}</select>
+    ${canAdd ? '<button class="btn primary" id="hadd">+ Hindrance</button>' : ''}</div><div class="card" style="padding:0"><div class="tw" id="htbl"></div></div>`;
+  const draw = () => {
+    const t = today();
+    const rows = S.hindrances.filter(h => ids.has(h.SiteID) && (!HF.st || h.Status === HF.st) && (!HF.party || h.Party === HF.party)).sort((a, b) => a.From < b.From ? 1 : -1);
+    $('#htbl').innerHTML = rows.length ? `<table class="t"><thead><tr><th>Site</th><th>DO</th><th>From</th><th>To</th><th class="num">Days</th><th>Responsible</th><th>Hindrance</th><th>Status</th></tr></thead><tbody>
+      ${rows.map(h => { const s = siteById(h.SiteID); return `<tr class="click" data-site="${esc(h.SiteID)}"><td><b>${esc(s['RO Name'])}</b><div class="small muted">${esc(h.SiteID)}</div></td><td>${esc(s.DO)}</td>
+        <td class="nowrap">${dshow(h.From)}</td><td class="nowrap">${h.To ? dshow(h.To) : 'continuing'}</td><td class="num">${days(h.From, h.To || t) + 1}</td><td>${esc(h.Party)}</td><td>${esc(h.Cause)}</td>
+        <td>${h.Status === 'Closed' ? '<span class="pill st-completed">Closed</span>' : h.Status === 'Raised' ? '<span class="pill st-delayed">Raised</span>' : '<span class="pill st-watch">Open</span>'}</td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No hindrances match.</div>';
+    $$('[data-site]', v).forEach(r => r.onclick = () => goSite(r.dataset.site, 'hind'));
+  };
+  $('#hst').onchange = e => { HF.st = e.target.value; draw(); };
+  $('#hpa').onchange = e => { HF.party = e.target.value; draw(); };
+  if (canAdd) $('#hadd').onclick = () => hindForm(null, null);
+  draw();
+}
+
+/* ============================== admin ============================== */
+function viewAdmin(v) {
+  const u = U();
+  if (!isAdmin(u) || !S.users) { v.innerHTML = '<div class="card empty">Only the Admin can open this page.</div>'; return; }
+  const list = S.users.slice().sort((a, b) => ROLES.indexOf(a.Role) - ROLES.indexOf(b.Role) || (a.DO || '').localeCompare(b.DO || '') || a.Name.localeCompare(b.Name));
+  v.innerHTML = `<div class="toolbar"><h2 style="margin:0">Admin</h2></div>
+    <div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Divisional Offices and DO FPRs</h3></div>
+    <div class="tw"><table class="t"><thead><tr><th>DO</th><th>Code</th><th>DO FPR</th><th>Senior Most DO Engineer</th><th class="num">Sites</th><th></th></tr></thead><tbody>
+    ${S.dos.map((d, i) => `<tr><td><b>${esc(d.DO)}</b></td><td>${esc(d.Code)}</td><td>${esc(nm(d['FPR Email']))}</td><td>${esc(peopleOf([R.SMDE], d.DO).map(p => p.Name).join(', ') || '—')}</td>
+      <td class="num">${S.sites.filter(s => s.DO === d.DO).length}</td><td><button class="btn sm" data-d="${i}">Change FPR</button></td></tr>`).join('')}
+    </tbody></table></div><div class="small muted" style="margin-top:8px">To add a DO, add a row (DO name and 3-letter code) in the DOs tab of the Google Sheet.</div></div>
+    <div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Users</h3><div class="spacer"></div><button class="btn primary" id="uadd">+ Add user</button></div>
+    <div class="tw"><table class="t"><thead><tr><th>Name</th><th>E-mail</th><th>Role</th><th>DO</th><th>Mobile</th><th>Active</th><th></th></tr></thead><tbody>
+    ${list.map((x, i) => `<tr style="${x.Active === 'No' ? 'opacity:.55' : ''}"><td>${esc(x.Name)}</td><td>${esc(x.Email)}</td><td>${esc(x.Role)}</td><td>${esc(x.DO || (x.Role === R.FPR ? S.dos.filter(d => lc(d['FPR Email']) === lc(x.Email)).map(d => d.DO).join(', ') : '') || '—')}</td>
+      <td>${esc(x.Mobile || '')}</td><td>${esc(x.Active || 'Yes')}</td><td><button class="btn sm" data-u="${i}">Edit / reset PIN</button></td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="card"><h3>Reassign EIC, SIC or TPI</h3><div class="small muted" style="margin-bottom:8px">For a transfer or leave, open the site and click <b>Edit site</b>; as Admin you can change any of the three. The site keeps the history.</div>
+      <select id="rsite" style="max-width:420px">${opts(S.sites.map(s => [s.SiteID, s.DO + ' · ' + s['RO Name'] + ' (' + s.SiteID + ')']), '', 'Choose site')}</select></div>`;
+  $('#uadd').onclick = () => userForm(null);
+  $$('[data-u]', v).forEach(b => b.onclick = () => userForm(list[Number(b.dataset.u)]));
+  $$('[data-d]', v).forEach(b => b.onclick = () => fprForm(S.dos[Number(b.dataset.d)]));
+  $('#rsite').onchange = e => { if (e.target.value) siteForm(siteById(e.target.value)); };
+}
+function fprForm(d) {
+  const list = peopleOf([R.FPR]).map(p => [p.Email, p.Name]);
+  const m = modal('DO FPR for ' + d.DO, `<label>DO FPR<select id="fsel">${opts(list, lc(d['FPR Email']), '— none —')}</select></label><div class="small muted" style="margin-top:8px">Add the officer as a user with role "DO FPR" first. One officer can be FPR for several DOs.</div>`,
+    '<button class="btn" data-close>Cancel</button><button class="btn primary" id="fok">Save</button>');
+  $('#fok', m).onclick = async () => {
+    try { await run(() => api('saveDO', { dorow: { DO: d.DO, 'FPR Email': $('#fsel', m).value } }), 'Saving…'); closeModal(); toast('FPR updated'); await reload(); location.hash = '#/admin'; } catch (e) { }
+  };
+}
+function userForm(x) {
+  const y = x || { Role: R.TPI, Active: 'Yes' };
+  const body = `<div class="form"><label>E-mail *<input name="Email" type="email" value="${esc(y.Email || '')}" ${x ? 'disabled' : ''}></label><label>Name *<input name="Name" value="${esc(y.Name || '')}"></label>
+    <label>Role *<select name="Role" id="urole">${opts(ROLES, y.Role)}</select></label>
+    <label>DO (Senior Most DO Engineer, DO Engineer, TPI)<select name="DO" id="udo">${opts(S.dos.map(d => d.DO), y.DO, '—')}</select></label>
+    <label>Mobile<input name="Mobile" type="tel" value="${esc(y.Mobile || '')}"></label><label>Active<select name="Active">${opts(['Yes', 'No'], y.Active || 'Yes')}</select></label>
+    <label>${x ? 'New PIN (leave blank to keep)' : 'Starting PIN *'}<input name="pin" inputmode="numeric" placeholder="4 to 8 digits"></label></div>
+    <div class="small muted" style="margin-top:8px">A DO FPR's DOs are set in the DO table. Deactivate a user who leaves; never delete. Tell the user the PIN in person or by phone.</div>`;
+  const m = modal(x ? 'Edit user' : 'Add user', body, '<button class="btn" data-close>Cancel</button><button class="btn primary" id="usv">Save</button>');
+  $('#usv', m).onclick = async () => {
+    const d = formData(m);
+    if (x) d.Email = x.Email;
+    if (!d.Email || !d.Name) return toast('E-mail and name are required', true);
+    if (!x && !d.pin) return toast('Give a starting PIN', true);
+    if (d.pin && !/^\d{4,8}$/.test(d.pin)) return toast('PIN must be 4 to 8 digits', true);
+    if ([R.SMDE, R.DOE, R.TPI].includes(d.Role) && !d.DO) return toast('Choose the DO', true);
+    try { await run(() => api('saveUser', { user: d }), 'Saving…'); closeModal(); toast('User saved'); await reload(); location.hash = '#/admin'; } catch (e) { }
+  };
+}
+function changePinForm() {
+  const m = modal('Change my PIN', `<div class="form"><label>Present PIN<input name="o" type="password" inputmode="numeric"></label><label>New PIN (4 to 8 digits)<input name="n" type="password" inputmode="numeric"></label><label>New PIN again<input name="n2" type="password" inputmode="numeric"></label></div>`,
+    '<button class="btn" data-close>Cancel</button><button class="btn primary" id="cpok">Change PIN</button>');
+  $('#cpok', m).onclick = async () => {
+    const d = formData(m);
+    if (!/^\d{4,8}$/.test(d.n)) return toast('New PIN must be 4 to 8 digits', true);
+    if (d.n !== d.n2) return toast('The two new PINs do not match', true);
+    try { await run(() => api('changePin', { oldPin: d.o, newPin: d.n }), 'Saving…'); closeModal(); toast('PIN changed'); } catch (e) { }
+  };
+}
+
+/* ============================== reports ============================== */
+function downloadMIS(sites) {
+  const head = ['Site ID', 'DO', 'RO Name', 'Location', 'RO/KSK', 'A/B site', 'Market class', 'WO issued by', 'WO No', 'WO Date', 'Contractor', 'EIC', 'SIC', 'TPI',
+    'Start Date', 'Contractual completion', 'Contract value (Rs lakh)', 'Plan status', 'Work status', 'Planned %', 'Actual %', 'Delay days', 'Likely / actual completion',
+    'IOCL hindrance days', 'LOI holder hindrance days', 'Contractor hindrance days', 'Contractor delay (net days)', 'Open hindrances', 'MB made up to (Rs lakh)', 'MB date',
+    'Last daily report', 'Report overdue', 'Status'];
+  const rows = sites.slice().sort((a, b) => a.DO < b.DO ? -1 : a.DO > b.DO ? 1 : worstFirst(a, b)).map(s => {
+    const st = ST[s.SiteID];
+    return [s.SiteID, s.DO, s['RO Name'], s.Location, s.Type, s['Site Class'], s['Market Class'], s['WO Issued By'], s['WO No'], dshow(s['WO Date']), s.Contractor,
+      nm(s['EIC Email']), nm(s['SIC Email']), nm(s['TPI Email']), dshow(s['Start Date']), dshow(st.contractEnd), s['Contract Value (Rs lakh)'], s['Plan Status'] || 'Draft',
+      s['Work Status'] || 'Ongoing', st.planOK ? st.planned.toFixed(1) : '', st.planOK ? st.actual.toFixed(1) : '', st.delay, dshow(st.projected),
+      st.hd.IOCL, st.hd['LOI holder'], st.hd.Contractor, st.contractorDelay, st.openH, st.mb ? st.mb['Value Upto (Rs lakh)'] : '', st.mb ? dshow(st.mb.Date) : '',
+      dshow(st.lastUpd), st.overdue ? 'Yes' : 'No', st.status];
+  });
+  const csv = [head].concat(rows).map(r => r.map(c => { const x = String(c == null ? '' : c).replace(/—/g, ''); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\r\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'RO_MIS_' + (DOF || 'All').replace(/\s+/g, '_') + '_' + today() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function contractorText(s, st) {
+  const t = today(), acts = actsOf(s.SiteID);
+  const late = acts.filter(a => actDelay(a, t) > 0 && num(a.Pct) < 100).slice(0, 6);
+  return `To: ${s.Contractor || 'Contractor'}\nSub: Progress of work – ${s['RO Name']} (${s.SiteID}), WO ${s['WO No'] || ''}\n\nStatus as on ${dshow(t)}:\n` +
+    (st.planOK ? `Work done ${st.actual.toFixed(0)}% against ${st.planned.toFixed(0)}% planned. Delay ${st.delay} days against the approved Site construction plan.\n` : '') +
+    (late.length ? `Activities behind schedule:\n${late.map(a => `- ${a.Activity}: ${num(a.Pct)}% (was due ${dshow(a['Planned Finish'])})`).join('\n')}\n` : '') +
+    `Contractual completion: ${dshow(st.contractEnd)}.\nPlease increase resources and recover the delay.\n\n${nm(s['SIC Email'])}, Site-in-Charge, ${s.DO} DO`;
+}
+function printReport(s, st) {
+  const t = today(), acts = actsOf(s.SiteID), hs = of('hindrances', s.SiteID).filter(h => h.Status !== 'Raised');
+  const dpr = of('dpr', s.SiteID).sort((a, b) => a.Date < b.Date ? 1 : -1).slice(0, 7);
+  $('#print').innerHTML = `<h2>${esc(s['RO Name'])} – progress report</h2><div class="small">${esc(s.SiteID)} · ${esc(s.DO)} DO · as on ${dshow(t)} · ${esc(APP_NAME)}, ${esc(ORG_LINE)}</div>
+    <table class="t" style="margin:10px 0"><tr><td><b>Contractor</b><br>${esc(s.Contractor || '—')}</td><td><b>Work order</b><br>${esc(s['WO No'] || '—')} ${dshow(s['WO Date'])}</td><td><b>EIC / SIC / TPI</b><br>${esc(nm(s['EIC Email']))} / ${esc(nm(s['SIC Email']))} / ${esc(nm(s['TPI Email']))}</td><td><b>Status</b><br>${esc(st.status)}</td></tr>
+    <tr><td><b>Actual / planned</b><br>${st.actual.toFixed(0)}% / ${st.planned.toFixed(0)}%</td><td><b>Delay</b><br>${st.delay} days</td><td><b>Contractual / likely completion</b><br>${dshow(st.contractEnd)} / ${dshow(st.projected)}</td><td><b>MB made up to</b><br>${mbText(st.mb)}</td></tr></table>
+    <div class="card gantt">${gantt(s, acts, st)}</div>
+    <h3>Activities</h3><table class="t"><tr><th>Activity</th><th>Planned</th><th>Actual</th><th>Done</th><th>Delay</th></tr>${acts.map(a => `<tr><td>${esc(a.Code + ' ' + a.Activity)}</td><td>${dshow(a['Planned Start'])} – ${dshow(a['Planned Finish'])}</td><td>${a['Actual Start'] ? dshow(a['Actual Start']) + ' – ' + (a['Actual Finish'] ? dshow(a['Actual Finish']) : '') : '—'}</td><td>${num(a.Pct)}%</td><td>${actDelay(a, t) || ''}</td></tr>`).join('')}</table>
+    <h3 style="margin-top:10px">Hindrances (confirmed)</h3>${hs.length ? `<table class="t"><tr><th>From</th><th>To</th><th>Responsible</th><th>Hindrance</th></tr>${hs.map(h => `<tr><td>${dshow(h.From)}</td><td>${h.To ? dshow(h.To) : 'continuing'}</td><td>${esc(h.Party)}</td><td>${esc(h.Cause)}</td></tr>`).join('')}</table>
+    <div class="small">Days (overlaps counted once): IOCL ${st.hd.IOCL}, LOI holder ${st.hd['LOI holder']}, Contractor ${st.hd.Contractor}. Contractor delay (net): ${st.contractorDelay} days.</div>` : '<div class="small">None.</div>'}
+    <h3 style="margin-top:10px">Last daily reports</h3>${dpr.map(x => `<div class="small">${dshow(x.Date)} · manpower ${esc(x.Manpower || '—')} · ${esc(x['Work Done'] || '')}</div>`).join('') || '<div class="small">None.</div>'}`;
+  setTimeout(() => window.print(), 100);
+}
+
+/* ============================== DEMO back end (only when API_URL is empty) ============================== */
+const Demo = {
+  db: null, sessions: {}, photos: {}, seq: 1,
+  loginList() {
+    if (!this.db) this.init();
+    return ['admin@demo.in', 'state.office@demo.in', 'fpr.north@demo.in', 'smde.begusarai@demo.in', 'doe.begusarai@demo.in', 'tpi.begusarai@demo.in']
+      .map(e => { const x = this.db.Users.find(y => y.Email === e); return Object.assign({}, x, { note: e === 'fpr.north@demo.in' ? 'Begusarai, Muzaffarpur' : '' }); });
+  },
+  init() {
+    const t = today(), self = this;
+    const DOS = [['Patna', 'PAT'], ['Dhanbad', 'DHN'], ['Ranchi', 'RNC'], ['Begusarai', 'BGS'], ['Muzaffarpur', 'MZP']];
+    const db = { DOs: [], Users: [], Sites: [], Activities: [], DPR: [], Materials: [], Tests: [], MB: [], Hindrances: [], Letters: [], Assignments: [] };
+    const user = (Email, Name, Role, DO) => db.Users.push({ Email, Name, Role, DO: DO || '', Mobile: '', Active: 'Yes', Pin: '1234' });
+    user('admin@demo.in', 'Portal Admin', R.ADMIN);
+    user('state.office@demo.in', 'State Office (Engg.)', R.SO);
+    user('fpr.north@demo.in', 'A. Kumar (FPR North)', R.FPR);
+    user('fpr.south@demo.in', 'S. Sinha (FPR South)', R.FPR);
+    DOS.forEach(([d, c]) => {
+      const k = d.toLowerCase();
+      db.DOs.push({ DO: d, Code: c, 'FPR Email': ['Begusarai', 'Muzaffarpur'].includes(d) ? 'fpr.north@demo.in' : 'fpr.south@demo.in' });
+      user('smde.' + k + '@demo.in', 'Sr. Engineer ' + d, R.SMDE, d);
+      user('doe.' + k + '@demo.in', 'Engineer ' + d, R.DOE, d);
+      user('tpi.' + k + '@demo.in', 'TPI ' + d, R.TPI, d);
+    });
+    // [DO, RO name, place, type, class, market, issued, days since start, speed, days since last report, plan status, contractor, value, hindrances]
+    const S0 = [
+      ['Begusarai', 'Teghra Highway RO', 'NH-31, Teghra', 'RO', 'A', 'D1', 'State Office', 70, 1.0, 1, 'Approved', 'Shree Ram Builders (sample)', 96, []],
+      ['Begusarai', 'Barauni Chowk RO', 'Barauni', 'RO', 'B', 'C', 'DO', 62, 0.7, 12, 'Approved', 'Maa Durga Constructions (sample)', 64, [['IOCL', 'Canopy drawing approval pending', 28, 40, 'A06', 'Open'], ['LOI holder', 'Land boundary dispute with neighbour', 46, null, 'A02', 'Open'], ['Contractor', 'Shuttering not mobilised for canopy', 55, null, 'A07', 'Raised']]],
+      ['Begusarai', 'Bakhri Road KSK', 'Bakhri', 'KSK', 'B', 'E', 'DO', 6, 1.0, 0, 'Submitted', 'Kosi Infra (sample)', 38, []],
+      ['Patna', 'Danapur Cantt RO', 'Danapur', 'RO', 'A', 'D2', 'State Office', 80, 0.92, 2, 'Approved', 'Ganga Engineering (sample)', 110, [['Contractor', 'Labour shortage after festival', 50, 56, 'A09', 'Closed']]],
+      ['Patna', 'Fatuha Bypass RO', 'Fatuha', 'RO', 'A', 'C', 'State Office', 100, 0.6, 5, 'Approved', 'Pataliputra Projects (sample)', 102, [['IOCL', 'Tank supply delayed', 18, 38, 'A04', 'Closed'], ['Contractor', 'Shuttering material not mobilised', 55, 70, 'A07', 'Closed'], ['LOI holder', 'Electricity connection pending with DISCOM', 72, null, 'A10', 'Open']]],
+      ['Patna', 'Bihta NH-922 RO', 'Bihta', 'RO', 'A', 'D1', 'State Office', 130, 1.0, 30, 'Approved', 'Magadh Builders (sample)', 98, []],
+      ['Muzaffarpur', 'Kanti NH-27 RO', 'Kanti', 'RO', 'A', 'D1', 'State Office', 45, 0.85, 9, 'Approved', 'Tirhut Constructions (sample)', 92, [['IOCL', 'Change in sales building layout', 15, 24, 'A05', 'Closed']]],
+      ['Muzaffarpur', 'Sakra KSK', 'Sakra', 'KSK', 'A', 'E', 'DO', 0, 1.0, 0, 'Draft', 'Vaishali Infra (sample)', 35, []],
+      ['Dhanbad', 'Govindpur GT Road RO', 'Govindpur', 'RO', 'A', 'D2', 'State Office', 50, 1.0, 1, 'Approved', 'Coalfield Engineers (sample)', 105, []],
+      ['Ranchi', 'Ormanjhi NH-20 RO', 'Ormanjhi', 'RO', 'B', 'C', 'DO', 90, 0.75, 4, 'Approved', 'Chotanagpur Builders (sample)', 72, [['LOI holder', 'Approach road NOC awaited', 30, 52, 'A09', 'Closed']]]
+    ];
+    const n = {};
+    S0.forEach(r => {
+      const [DO, name, loc, type, cls, mkt, issued, el, f, lag, ps, con, val, hs] = r;
+      const code = DOS.find(d => d[0] === DO)[1], k = DO.toLowerCase();
+      n[code] = (n[code] || 0) + 1;
+      const id = code + '-' + String(n[code]).padStart(3, '0');
+      const start = addDays(t, -el), done = el >= 130;
+      const fpr = db.DOs.find(d => d.DO === DO)['FPR Email'];
+      const eic = issued === 'DO' ? 'smde.' + k + '@demo.in' : fpr;
+      const sic = issued === 'DO' ? 'doe.' + k + '@demo.in' : 'smde.' + k + '@demo.in';
+      const tpi = name === 'Sakra KSK' ? '' : 'tpi.' + k + '@demo.in';
+      const site = {
+        SiteID: id, DO, 'RO Name': name, Location: loc, Type: type, 'Site Class': cls, 'Market Class': mkt, 'LoA No': 'LOA/' + code + '/' + (100 + n[code]), 'WO Issued By': issued,
+        'WO No': 'WO/' + code + '/2026/' + (10 + n[code]), 'WO Date': addDays(start, -7), Contractor: con, 'Contractor Email': '', 'Contractor WhatsApp': '98xxxxxx' + (10 + n[code]),
+        'EIC Email': eic, 'SIC Email': sic, 'TPI Email': tpi, 'Start Date': start, 'Contract Completion': addDays(start, 94), 'Contract Value (Rs lakh)': String(val),
+        'Plan Status': ps, 'Plan Approved By': ps === 'Approved' ? eic : '', 'Plan Approved On': ps === 'Approved' ? addDays(start, 3) : '',
+        'Work Status': done ? 'Completed' : 'Ongoing', 'Actual Completion': '', Remarks: 'Sample data for demo', 'Created By': eic, 'Created On': addDays(start, -7)
+      };
+      db.Sites.push(site);
+      [['EIC', eic], ['SIC', sic], ['TPI', tpi]].forEach(([role, e]) => { if (e) db.Assignments.push({ SiteID: id, Role: role, Email: e, From: addDays(start, -7), To: '', 'Changed By': eic }); });
+      if (id === 'BGS-001') {
+        db.Assignments.find(a => a.SiteID === id && a.Role === 'TPI').Email = 'tpi.patna@demo.in';
+        db.Assignments.find(a => a.SiteID === id && a.Role === 'TPI').To = addDays(start, 20);
+        db.Assignments.push({ SiteID: id, Role: 'TPI', Email: tpi, From: addDays(start, 20), To: '', 'Changed By': 'admin@demo.in' });
+      }
+      if (ps === 'Draft') return;
+      let lastFin = '';
+      const dates = {};
+      STD_ACTS.forEach(a => {
+        const [c, nmA, part, s0, dur, w] = a, e = el * f;
+        const act = { SiteID: id, Code: c, Activity: nmA, Part: part, Weight: w, 'Planned Start': addDays(start, s0), 'Planned Finish': addDays(start, s0 + dur - 1), 'Actual Start': '', 'Actual Finish': '', Pct: 0, 'Last Update': '' };
+        if (ps === 'Approved' && e > s0) {
+          act['Actual Start'] = addDays(start, Math.round(s0 / f));
+          if (e >= s0 + dur) { act.Pct = 100; act['Actual Finish'] = addDays(start, Math.min(el, Math.round((s0 + dur - 1) / f))); }
+          else act.Pct = Math.max(5, Math.min(95, Math.round((e - s0) / dur * 20) * 5));
+          const ud = act.Pct >= 100 ? act['Actual Finish'] : addDays(t, -lag);
+          act['Last Update'] = ud < act['Actual Start'] ? act['Actual Start'] : ud;
+          if (act['Actual Finish'] > lastFin) lastFin = act['Actual Finish'];
+          (dates[act['Last Update']] = dates[act['Last Update']] || []).push(c + ' >' + act.Pct + '%');
+        }
+        db.Activities.push(act);
+      });
+      if (done) site['Actual Completion'] = lastFin;
+      Object.keys(dates).sort().forEach(d => db.DPR.push({ DPRID: 'D' + (self.seq++), SiteID: id, Date: d, Manpower: String(8 + (d.charCodeAt(9) % 9)), 'Work Done': 'Work in progress as per plan', Progress: dates[d].join('; '), Photos: '', GPS: '', By: tpi || sic, 'Saved At': d }));
+      if (ps === 'Approved') {
+        db.Materials.push({ MID: 'M' + (self.seq++), SiteID: id, Date: addDays(start, 8), Material: 'Cement OPC 53', Make: 'UltraTech', Quantity: '200', Unit: 'Bags', 'Challan No': 'CH-' + (400 + self.seq), Remarks: '', By: tpi || sic });
+        db.Materials.push({ MID: 'M' + (self.seq++), SiteID: id, Date: addDays(start, 12), Material: 'TMT bars Fe500D', Make: 'SAIL', Quantity: '4.5', Unit: 'MT', 'Challan No': 'CH-' + (400 + self.seq), Remarks: '', By: tpi || sic });
+        db.Tests.push({ TID: 'T' + (self.seq++), SiteID: id, Date: addDays(start, 20), Test: 'Concrete cube 7-day', Element: 'Boundary wall footing', 'Sample Ref': 'C-1', Lab: 'Govt. Polytechnic lab', Result: 'Pass', 'Report No': 'R-' + self.seq, Remarks: '', By: tpi || sic });
+        if (el > 40) db.Tests.push({ TID: 'T' + (self.seq++), SiteID: id, Date: addDays(t, -3), Test: 'Concrete cube 28-day', Element: 'Canopy foundation', 'Sample Ref': 'C-4', Lab: 'Govt. Polytechnic lab', Result: 'Awaited', 'Report No': '', Remarks: '', By: tpi || sic });
+        const pct = sum(db.Activities.filter(a => a.SiteID === id).map(a => a.Weight * a.Pct)) / 9000;
+        if (el > 30) db.MB.push({ MBID: 'B' + (self.seq++), SiteID: id, Date: addDays(t, -Math.min(20, lag + 6)), 'MB No': 'MB-' + code + '-' + n[code], Pages: '1-' + (6 + n[code] * 3), 'Measured Up To': 'Works measured up to RA bill ' + (el > 80 ? 2 : 1), 'Value Upto (Rs lakh)': (val * pct * 0.85).toFixed(1), Remarks: '', By: tpi || sic });
+      }
+      hs.forEach(h => db.Hindrances.push({ HID: 'H' + (self.seq++), SiteID: id, Code: h[4], From: addDays(start, h[2]), To: h[3] == null ? '' : addDays(start, h[3]), Cause: h[1], Party: h[0], Status: h[5], Remark: '', By: h[5] === 'Raised' ? tpi : sic, On: addDays(start, h[2]), 'Confirmed By': h[5] === 'Raised' ? '' : sic }));
+      if (['Barauni Chowk RO', 'Fatuha Bypass RO'].includes(name)) {
+        db.Letters.push({ LID: 'L' + (self.seq++), SiteID: id, Date: addDays(t, -20), Kind: 'Site instruction', 'Ref No': 'SI/' + code + '/07', Subject: 'Increase labour and shuttering for canopy work', 'Issued By': sic, 'Logged By': sic });
+        db.Letters.push({ LID: 'L' + (self.seq++), SiteID: id, Date: addDays(t, -8), Kind: 'Contractual letter', 'Ref No': 'ENGG/' + code + '/112', Subject: 'Notice for slow progress of work', 'Issued By': eic, 'Logged By': eic });
+      }
+    });
+    this.db = db;
+  },
+  async call(action, q) {
+    await new Promise(r => setTimeout(r, 120));
+    if (!this.db) this.init();
+    const db = this.db, t = today(), self = this;
+    if (action === 'login') {
+      const r = db.Users.find(x => lc(x.Email) === lc(q.email));
+      if (!r || r.Active === 'No' || r.Pin !== String(q.pin)) throw new Error('Wrong e-mail or PIN');
+      const tok = 'demo-' + (this.seq++);
+      this.sessions[tok] = lc(r.Email);
+      return { token: tok };
+    }
+    const email = this.sessions[TOKEN];
+    const r = email && db.Users.find(x => lc(x.Email) === email);
+    if (!r || r.Active === 'No') { logoutLocal(); throw new Error('Please log in again.'); }
+    const u = { email, name: r.Name, role: r.Role, do: r.DO, fprDOs: db.DOs.filter(d => lc(d['FPR Email']) === email).map(d => d.DO) };
+    const site = id => { const s = db.Sites.find(x => x.SiteID === id); if (!s) throw new Error('Site not found'); return s; };
+    const copy = o => JSON.parse(JSON.stringify(o));
+    const person = (e, roles, DO) => {
+      e = lc(e); if (!e) return '';
+      const p = db.Users.find(x => x.Email === e && x.Active !== 'No');
+      if (!p) throw new Error(e + ' is not an active user');
+      if (!roles.includes(p.Role)) throw new Error(e + ' must be ' + roles.join(' or '));
+      if (DO && [R.SMDE, R.DOE, R.TPI].includes(p.Role) && p.DO !== DO) throw new Error(e + ' is not in ' + DO + ' DO');
+      return e;
+    };
+    const assign = (sid, role, e) => {
+      db.Assignments.filter(a => a.SiteID === sid && a.Role === role && !a.To).forEach(a => { a.To = t; });
+      if (e) db.Assignments.push({ SiteID: sid, Role: role, Email: e, From: t, To: '', 'Changed By': u.email });
+    };
+    switch (action) {
+      case 'logout': delete this.sessions[TOKEN]; return true;
+      case 'bootstrap': {
+        const sites = db.Sites.filter(s => sees(u, s)), ids = new Set(sites.map(s => s.SiteID));
+        const pick = k => db[k].filter(a => ids.has(a.SiteID));
+        const out = { user: u, dos: db.DOs, sites, activities: pick('Activities'), dpr: pick('DPR'), materials: pick('Materials'), tests: pick('Tests'), mb: pick('MB'),
+          hindrances: pick('Hindrances'), letters: pick('Letters'), assignments: pick('Assignments'),
+          people: db.Users.filter(x => x.Active !== 'No').map(x => ({ Email: x.Email, Name: x.Name, Role: x.Role, DO: x.DO })), settings: { updateGapDays: 7, today: t } };
+        if (isAdmin(u)) out.users = db.Users.map(x => ({ Email: x.Email, Name: x.Name, Role: x.Role, DO: x.DO, Mobile: x.Mobile, Active: x.Active }));
+        return copy(out);
+      }
+      case 'saveSite': {
+        const s = q.site;
+        const DET = ['RO Name', 'Location', 'Type', 'Site Class', 'Market Class', 'LoA No', 'WO No', 'WO Date', 'Contractor', 'Contractor Email', 'Contractor WhatsApp', 'Start Date', 'Contract Completion', 'Contract Value (Rs lakh)', 'Work Status', 'Actual Completion', 'Remarks'];
+        const data = {}; DET.forEach(k => { if (s[k] !== undefined) data[k] = String(s[k]).trim(); });
+        if (s.SiteID) {
+          const cur = site(s.SiteID), admin = isAdmin(u);
+          if (!canEditDetails(u, cur) && !(isSMDEof(u, cur) && s['TPI Email'] !== undefined)) throw new Error('You cannot edit this site');
+          const o = Object.assign({}, cur);
+          if (canEditDetails(u, cur)) Object.assign(o, data);
+          const sicRoles = cur['WO Issued By'] === 'DO' ? [R.DOE, R.SMDE] : [R.SMDE];
+          if (s['EIC Email'] !== undefined && lc(s['EIC Email']) !== lc(cur['EIC Email'])) { if (!admin) throw new Error('Only the Admin can change the EIC'); o['EIC Email'] = person(s['EIC Email'], cur['WO Issued By'] === 'DO' ? [R.SMDE] : [R.FPR]); }
+          if (s['SIC Email'] !== undefined && lc(s['SIC Email']) !== lc(cur['SIC Email'])) { if (!(admin || (isEIC(u, cur) && !cur['SIC Email']))) throw new Error('Only the Admin can change the SIC once it is set'); o['SIC Email'] = person(s['SIC Email'], sicRoles, cur.DO); }
+          if (s['TPI Email'] !== undefined && lc(s['TPI Email']) !== lc(cur['TPI Email'])) { if (!(admin || (isSMDEof(u, cur) && !cur['TPI Email']))) throw new Error('Only the Admin can change the TPI once it is set'); o['TPI Email'] = person(s['TPI Email'], [R.TPI], cur.DO); }
+          ['EIC', 'SIC', 'TPI'].forEach(x => { if (lc(o[x + ' Email']) !== lc(cur[x + ' Email'])) assign(cur.SiteID, x, o[x + ' Email']); });
+          Object.assign(cur, o);
+          return cur.SiteID;
+        }
+        const issued = s['WO Issued By'], d = db.DOs.find(x => x.DO === s.DO);
+        if (!d) throw new Error('Choose a valid DO');
+        let eic;
+        if (isAdmin(u)) eic = person(s['EIC Email'], issued === 'DO' ? [R.SMDE] : [R.FPR]);
+        else if (u.role === R.FPR && issued === 'State Office' && lc(d['FPR Email']) === u.email) eic = u.email;
+        else if (u.role === R.SMDE && issued === 'DO' && u.do === s.DO) eic = u.email;
+        else throw new Error('Not allowed to add this work order');
+        const sic = person(s['SIC Email'], issued === 'DO' ? [R.DOE, R.SMDE] : [R.SMDE], s.DO);
+        const tpi = (isAdmin(u) || u.role === R.SMDE) ? person(s['TPI Email'], [R.TPI], s.DO) : '';
+        const nums = db.Sites.filter(x => x.SiteID.indexOf(d.Code + '-') === 0).map(x => Number(x.SiteID.split('-')[1]) || 0);
+        const id = d.Code + '-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');
+        db.Sites.push(Object.assign({}, data, { SiteID: id, DO: s.DO, 'WO Issued By': issued, 'EIC Email': eic, 'SIC Email': sic, 'TPI Email': tpi, 'Plan Status': 'Draft', 'Work Status': 'Ongoing', 'Created By': u.email, 'Created On': t }));
+        assign(id, 'EIC', eic); assign(id, 'SIC', sic); if (tpi) assign(id, 'TPI', tpi);
+        return id;
+      }
+      case 'savePlan': {
+        const s = site(q.siteId);
+        if (!canPlan(u, s)) throw new Error('Only the SIC or EIC can enter the plan');
+        if (s['Plan Status'] === 'Approved') throw new Error('The plan is approved and locked. Ask the Admin to unlock it.');
+        if (s['Plan Status'] === 'Submitted' && !canApprove(u, s)) throw new Error('The plan is waiting for EIC approval');
+        const old = {}; db.Activities.filter(a => a.SiteID === s.SiteID).forEach(a => { old[a.Code] = a; });
+        const seen = {};
+        const neu = q.activities.map((a, i) => {
+          const code = String(a.Code || 'A' + (i + 1)).trim();
+          if (seen[code]) throw new Error('Activity code ' + code + ' is used twice'); seen[code] = 1;
+          const o = old[code] || {};
+          return { SiteID: s.SiteID, Code: code, Activity: a.Activity, Part: a.Part || '', Weight: Number(a.Weight) > 0 ? Number(a.Weight) : 1, 'Planned Start': a['Planned Start'], 'Planned Finish': a['Planned Finish'], 'Actual Start': o['Actual Start'] || '', 'Actual Finish': o['Actual Finish'] || '', Pct: o.Pct || 0, 'Last Update': o['Last Update'] || '' };
+        });
+        db.Activities = db.Activities.filter(a => a.SiteID !== s.SiteID).concat(neu);
+        return true;
+      }
+      case 'setPlanStatus': {
+        const s = site(q.siteId), cur = s['Plan Status'] || 'Draft';
+        if (q.status === 'Submitted') { if (!canPlan(u, s) || cur !== 'Draft') throw new Error('Not allowed'); }
+        else if (q.status === 'Approved') { if (!canApprove(u, s) || cur !== 'Submitted') throw new Error('Only the EIC approves a submitted plan'); s['Plan Approved By'] = u.email; s['Plan Approved On'] = t; }
+        else if (q.status === 'Draft') { if ((cur === 'Approved' && !isAdmin(u)) || (cur === 'Submitted' && !canApprove(u, s))) throw new Error('Not allowed'); s['Plan Approved By'] = ''; s['Plan Approved On'] = ''; }
+        s['Plan Status'] = q.status;
+        return true;
+      }
+      case 'saveDPR': {
+        const d = q.dpr, s = site(d.SiteID);
+        if (!canWork(u, s)) throw new Error('You cannot report on this site');
+        if (s['Plan Status'] !== 'Approved') throw new Error('The plan must be approved first');
+        const changes = [];
+        (d.items || []).forEach(it => {
+          const a = db.Activities.find(x => x.SiteID === s.SiteID && String(x.Code) === String(it.Code));
+          const before = num(a.Pct);
+          a.Pct = it.Pct; a['Actual Start'] = it['Actual Start'] || a['Actual Start'] || (it.Pct > 0 ? t : '');
+          a['Actual Finish'] = it.Pct >= 100 ? (it['Actual Finish'] || t) : ''; a['Last Update'] = t;
+          changes.push(a.Code + ' ' + before + '>' + it.Pct + '%');
+        });
+        const ids = (d.photos || []).slice(0, 6).map(p => { const k = 'demo:' + (self.seq++); self.photos[k] = 'data:image/jpeg;base64,' + p.data; return k; });
+        let row = db.DPR.find(x => x.SiteID === s.SiteID && x.Date === t);
+        if (!row) { row = { DPRID: 'D' + (self.seq++), SiteID: s.SiteID, Date: t, Progress: '', Photos: '' }; db.DPR.push(row); }
+        row.Manpower = d.Manpower; row['Work Done'] = d['Work Done'];
+        row.Progress = String(row.Progress || '').split('; ').filter(Boolean).concat(changes).join('; ');
+        row.Photos = String(row.Photos || '').split(',').filter(Boolean).concat(ids).join(',');
+        row.GPS = d.GPS || row.GPS || ''; row.By = u.email; row['Saved At'] = t;
+        return row.DPRID;
+      }
+      case 'saveEntry': {
+        const map = { Materials: 'MID', Tests: 'TID', MB: 'MBID' }, idk = map[q.table], e = q.entry, s = site(e.SiteID);
+        if (!idk) throw new Error('Unknown register');
+        if (!canWork(u, s)) throw new Error('You cannot enter data for this site');
+        if (e[idk]) { Object.assign(db[q.table].find(x => x[idk] === e[idk]), e, { By: u.email }); return e[idk]; }
+        const id = idk[0] + (self.seq++);
+        db[q.table].push(Object.assign({}, e, { [idk]: id, By: u.email }));
+        return id;
+      }
+      case 'saveHindrance': {
+        const h = q.hindrance, s = site(h.SiteID), conf = canConfirm(u, s);
+        if (!canWork(u, s) && !isAdmin(u)) throw new Error('Not allowed');
+        if (h.HID) {
+          const cur = db.Hindrances.find(x => x.HID === h.HID);
+          if (!conf) throw new Error('Only the SIC or EIC can change a hindrance');
+          const wasRaised = cur.Status === 'Raised';
+          Object.assign(cur, { Code: h.Code, From: h.From, To: h.To, Cause: h.Cause, Party: h.Party, Remark: h.Remark, Status: h.To ? 'Closed' : 'Open' });
+          if (wasRaised) cur['Confirmed By'] = u.email;
+          return h.HID;
+        }
+        const id = 'H' + (self.seq++);
+        db.Hindrances.push({ HID: id, SiteID: s.SiteID, Code: h.Code, From: h.From, To: h.To || '', Cause: h.Cause, Party: h.Party, Remark: h.Remark || '', Status: conf ? (h.To ? 'Closed' : 'Open') : 'Raised', By: u.email, On: t, 'Confirmed By': conf ? u.email : '' });
+        return id;
+      }
+      case 'saveLetter': {
+        const l = q.letter, s = site(l.SiteID);
+        if (!canLetter(u, s, l.Kind)) throw new Error(l.Kind === 'Contractual letter' ? 'Contractual letters are issued by the EIC' : 'Site instructions are issued by the SIC');
+        const id = 'L' + (self.seq++);
+        db.Letters.push({ LID: id, SiteID: s.SiteID, Date: l.Date, Kind: l.Kind, 'Ref No': l['Ref No'] || '', Subject: l.Subject, 'Issued By': u.email, 'Logged By': u.email });
+        return id;
+      }
+      case 'saveUser': {
+        if (!isAdmin(u)) throw new Error('Only the Admin manages users');
+        const x = q.user, e = lc(x.Email);
+        if (![R.SMDE, R.DOE, R.TPI].includes(x.Role)) x.DO = '';
+        const cur = db.Users.find(y => y.Email === e);
+        if (cur) { Object.assign(cur, { Name: x.Name, Role: x.Role, DO: x.DO, Mobile: x.Mobile, Active: x.Active }); if (x.pin) cur.Pin = x.pin; }
+        else db.Users.push({ Email: e, Name: x.Name, Role: x.Role, DO: x.DO, Mobile: x.Mobile, Active: 'Yes', Pin: x.pin });
+        return true;
+      }
+      case 'saveDO': {
+        if (!isAdmin(u)) throw new Error('Only the Admin maps DO FPRs');
+        const d = db.DOs.find(x => x.DO === q.dorow.DO);
+        d['FPR Email'] = q.dorow['FPR Email'] ? person(q.dorow['FPR Email'], [R.FPR]) : '';
+        return true;
+      }
+      case 'changePin': {
+        if (r.Pin !== String(q.oldPin)) throw new Error('Present PIN is wrong');
+        r.Pin = String(q.newPin); return true;
+      }
+    }
+    throw new Error('Unknown action');
+  }
+};
+
+start();
+</script>
+</body>
+</html>
